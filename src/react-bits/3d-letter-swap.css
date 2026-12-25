@@ -1,0 +1,25 @@
+.letter-3d-swap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.letter-3d-swap-container {
+  position: relative;
+  white-space: pre-wrap;
+}
+
+.letter-3d-swap-front-face {
+  display: inline-block;
+}
+
+.letter-3d-swap-back-face {
+  position: absolute;
+  inset: 0;
+}

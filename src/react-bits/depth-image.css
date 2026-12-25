@@ -1,0 +1,32 @@
+:where(.depth-image) {
+  width: 100%;
+  height: 100%;
+}
+
+.depth-image {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.depth-image:focus-visible {
+  outline-offset: -2px;
+}
+
+.depth-image__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+}
+
+.depth-image__content {
+  pointer-events: none;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+}

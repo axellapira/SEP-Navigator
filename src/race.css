@@ -1,0 +1,577 @@
+.raceKicker,
+.raceHead small,
+.matchup small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 0.13em;
+  font:
+    600 11px ui-monospace,
+    monospace;
+  color: var(--accent);
+}
+.raceSetup h1 {
+  margin-top: 8px;
+}
+.matchup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin: 26px 0 18px;
+}
+.matchup h2 {
+  font-size: clamp(22px, 2.7vw, 36px);
+  margin-top: 8px;
+}
+.matchup small {
+  color: var(--dim);
+}
+.medals {
+  display: flex;
+  color: #d19621;
+  gap: 8px;
+}
+.medals svg.lucide {
+  width: 36px;
+  height: 36px;
+}
+.raceBoard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 530px;
+  padding: 16px 24px 90px;
+  max-width: 1660px;
+  margin: auto;
+}
+.raceHead,
+.raceStats,
+.raceTrack,
+.raceTrail,
+.raceEndpoints,
+.raceStats span,
+.raceTrail span,
+.raceTools {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.raceHead,
+.raceTrack {
+  justify-content: space-between;
+}
+.raceHead {
+  padding: 6px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.raceEndpoints {
+  flex: 1;
+  min-width: 0;
+}
+.raceEndpoints > div {
+  max-width: 45%;
+}
+.raceEndpoints strong {
+  font: 500 clamp(20px, 2vw, 32px)/1.1 var(--serif);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.raceEndpoints small {
+  height: 18px;
+}
+.raceEndpoints small svg.lucide {
+  height: 13px;
+  width: 13px;
+}
+.raceStats {
+  font-variant-numeric: tabular-nums;
+}
+.raceStats button {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+}
+.raceStats span:first-child {
+  font-weight: 600;
+  font-size: 19px;
+  gap: 7px;
+}
+.raceTrack {
+  padding: 11px 0;
+  font-size: 13px;
+}
+.raceTrack strong {
+  color: var(--accent);
+  flex: none;
+}
+.raceTrail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.raceTrail span {
+  gap: 7px;
+  max-width: 160px;
+  overflow: hidden;
+}
+.raceTrail span + span:before {
+  content: "→";
+  margin-right: 6px;
+}
+.raceBody {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 26%);
+  gap: 16px;
+}
+.raceMap,
+.raceList {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.raceTools {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  gap: 6px;
+}
+.raceTools button {
+  background: var(--surface);
+}
+.desk .raceMap .zoom {
+  right: 10px;
+  bottom: 10px;
+}
+.raceList {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 10px;
+}
+.raceList .line {
+  padding: 0 14px;
+}
+.raceList .field {
+  margin: 9px 12px;
+  width: auto;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.raceBoard .choices {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1;
+}
+.choices button {
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  padding: 11px 15px;
+  justify-content: start;
+  border-top: 1px solid var(--line);
+}
+.choices button span {
+  flex: 1;
+  font-weight: 550;
+}
+.choices button small {
+  margin: 2px 0 0;
+}
+.choices button.primary small {
+  color: inherit;
+}
+@media (max-width: 760px) {
+  .raceBoard {
+    padding: 6px 10px 10px;
+    min-height: 580px;
+  }
+  .raceHead {
+    display: block;
+    padding-bottom: 5px;
+  }
+  .raceEndpoints {
+    display: grid;
+    grid-template-columns: 1fr 15px 1fr;
+    gap: 8px;
+  }
+  .raceEndpoints > div {
+    max-width: 100%;
+  }
+  .raceEndpoints strong {
+    font-size: 18px;
+  }
+  .raceStats {
+    margin-top: 7px;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .raceStats span:first-child {
+    font-size: 15px;
+  }
+  .raceStats button {
+    padding: 4px 8px;
+  }
+  .raceTrack {
+    font-size: 11px;
+    padding: 5px 0;
+  }
+  .raceTrail {
+    flex-direction: row-reverse;
+  }
+  .raceTrail span {
+    flex: none;
+    max-width: 115px;
+  }
+  .raceTrail span:not(:last-child) {
+    display: none;
+  }
+  .raceBody {
+    grid-template-columns: 100%;
+    grid-template-rows: 55% minmax(0, 1fr);
+    gap: 7px;
+  }
+  .raceTools {
+    left: 6px;
+    bottom: 6px;
+  }
+  .raceTools button.btn {
+    min-height: 32px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .raceMap .zoom button {
+    height: 29px;
+    width: 29px;
+  }
+  .raceList {
+    padding-top: 4px;
+  }
+  .raceList .field {
+    margin: 3px 8px;
+    padding: 3px 8px;
+  }
+  .raceList .field input {
+    font-size: 16px;
+  }
+  .choices button {
+    padding: 7px 10px;
+  }
+  .matchup {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin: 15px 0;
+  }
+  .matchup h2 {
+    margin: 6px 0;
+  }
+  .matchup > svg {
+    transform: rotate(90deg);
+  }
+}
+.raceTrail span.stepName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.raceTrail > span:only-child {
+  max-width: 100%;
+}
+.raceTrail > span:only-child:before {
+  display: none;
+}
+.raceTrail .stepName:only-child {
+  max-width: 100%;
+}
+.raceTrail > span:only-child > .stepName {
+  max-width: 100%;
+}
+.desk main.raceSetup,
+.desk main.raceResult {
+  width: min(1080px, 100%);
+}
+.raceMast,
+.otherRace,
+.raceRecord,
+.course,
+.modes button,
+.distanceMeter {
+  display: flex;
+  align-items: center;
+}
+.raceMast,
+.otherRace {
+  justify-content: space-between;
+  gap: 14px;
+}
+.raceMast h1 {
+  margin: 0;
+  letter-spacing: -0.065em;
+}
+.raceMast:before,
+.raceCard:before {
+  content: "";
+  display: block;
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0
+    0/16px 16px;
+  color: var(--accent);
+}
+.raceMast:before {
+  width: 48px;
+  height: 40px;
+  transform: skew(-12deg);
+}
+.raceRecord {
+  margin-left: auto;
+  gap: 8px;
+  font: 13px monospace;
+}
+.raceSetup > p {
+  margin: 10px 0 28px;
+}
+.courseLayout {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+  gap: 28px;
+}
+.modes {
+  display: flex;
+  flex-direction: column;
+}
+.modes button {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 15px;
+  padding: 14px;
+  min-height: 66px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.modes button small {
+  display: block;
+  color: var(--dim);
+  margin: 3px 0 0;
+  font-weight: 400;
+  font-size: 12px;
+}
+.modes button[aria-pressed="true"] {
+  color: #fff;
+  background: #8c1515;
+}
+.modes button[aria-pressed="true"] small {
+  color: #ffffffcf;
+}
+.desk section.raceCard {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: clamp(20px, 3vw, 38px);
+  min-width: 0;
+  margin: 0;
+}
+.raceCard:before {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 112px;
+  height: 16px;
+}
+.raceCard > small,
+.raceCard .par {
+  font: 600 12px/1.5 monospace;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.raceCard .matchup h2 {
+  margin: 6px 0 0;
+  font-size: clamp(25px, 2.65vw, 40px);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.raceCard .matchup > svg {
+  color: var(--accent);
+}
+.course {
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  margin: 24px 0 14px;
+  gap: 4px;
+}
+.course:before {
+  content: "";
+  height: 1px;
+  background: var(--accent);
+  position: absolute;
+  width: 100%;
+  z-index: -1;
+}
+.course span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font: 15px monospace;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.course span:first-child,
+.course span:last-child {
+  background: var(--accent);
+  color: var(--bg);
+}
+.course span svg.lucide {
+  width: 15px;
+}
+.raceCard .actions {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.raceCard .actions .primary {
+  padding-inline: 26px;
+}
+.otherRace {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  align-items: start;
+}
+.otherRace details {
+  max-width: 440px;
+  font-size: 14px;
+}
+.otherRace summary,
+.raceCard summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.raceResult .raceCard h1 {
+  margin: 10px 0;
+}
+.distanceMeter {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.distanceMeter span {
+  height: 5px;
+  flex: 1;
+  background: var(--line);
+}
+.distanceMeter .earned {
+  background: var(--accent);
+}
+.raceHead {
+  border-bottom: 0;
+  padding-bottom: 5px;
+}
+.raceStats span:first-child {
+  font: 600 21px monospace;
+  color: var(--accent);
+}
+.raceBoard .raceMap,
+.raceBoard .raceList {
+  border-radius: 0;
+}
+.desk .raceBoard .raceMap {
+  background:
+    radial-gradient(var(--line) 0.7px, transparent 0.9px) 0 0/20px 20px,
+    var(--surface);
+}
+.raceList .line b {
+  font: 600 18px var(--serif);
+}
+.raceBoard .choices button:hover:not(.primary) {
+  color: var(--accent);
+  background: var(--active);
+}
+@media (min-width: 761px) {
+  .raceBoard {
+    padding-bottom: 24px;
+  }
+}
+@media (max-width: 960px) {
+  .courseLayout {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .modes {
+    flex-direction: row;
+  }
+  .modes button {
+    justify-content: center;
+    padding: 8px 2px;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 52px;
+    font-size: 12px;
+  }
+  .modes button small {
+    display: none;
+  }
+  .raceMast {
+    gap: 8px;
+  }
+  .raceMast:before {
+    width: 24px;
+    height: 24px;
+    background-size: 12px 12px;
+  }
+  .raceMast h1 {
+    font-size: clamp(32px, 10vw, 53px);
+  }
+  .raceRecord {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .raceSetup > p {
+    font-size: 14px;
+    margin: 8px 0 14px;
+  }
+  .raceCard .matchup {
+    gap: 6px;
+    margin: 14px 0;
+  }
+  .raceCard .matchup h2 {
+    font-size: 23px;
+  }
+  .raceCard .actions {
+    gap: 6px;
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .raceCard .actions .btn {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .course {
+    margin: 15px 0 8px;
+  }
+  .course span {
+    width: 26px;
+    height: 26px;
+  }
+  .otherRace {
+    flex-direction: column;
+    margin-top: 15px;
+    padding-top: 12px;
+  }
+  .otherRace .btn {
+    font-size: 13px;
+    width: 100%;
+  }
+  .distanceMeter {
+    margin-bottom: 6px;
+  }
+}

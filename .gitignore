@@ -1,0 +1,14 @@
+node_modules/
+dist/
+storybook-static/
+public/atlas.json
+
+.env.local
+
+public/ideas-3d.json
+
+public/similarity.json
+
+__pycache__/
+.embedding-work/
+public/layouts.json

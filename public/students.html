@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>SEP Navigator for students</title>
+  <style>
+    body {
+      background: #fff;
+      color: #292524;
+      font: 17px/1.65 system-ui;
+      max-width: 720px;
+      margin: 6vh auto;
+      padding: 20px;
+    }
+    h1,
+    h2 {
+      font: normal 2.5em/1.15 Georgia;
+      color: #77101e;
+    }
+    h2 {
+      font-size: 1.6em;
+    }
+    a {
+      color: #8c1515;
+    }
+    pre {
+      background: #f6f3f1;
+      padding: 16px;
+      border-radius: 12px;
+      overflow: auto;
+      font-size: 14px;
+    }
+  </style>
+  <a href="./">← SEP Navigator</a>
+  <h1>A reading companion for philosophy students</h1>
+  <p>
+    Find a path from Plato to free will, compare what two entries link to, or
+    look up who cites an article. Use <a href="./">the atlas</a> directly or
+    connect the same dataset to an MCP client on your computer.
+  </p>
+  <h2>What can a graph do for an essay?</h2>
+  <p>
+    Consider two reading lists. One pairs Plato with Aristotle, the other pairs
+    Hume with Kant. The entries on Beauty, Hegel’s Dialectics and Giambattista
+    Vico each have a direct link to all four in this snapshot. Ask for the
+    direction of the links, then check the original passages. A direct
+    connection is a starting point for research.
+  </p>
+  <p>
+    To explore connections without an AI client, open
+    <a href="./#atlas">Atlas</a>, choose a subgroup and select an article.
+    Read article opens the archive. Back to graph returns to your selection.
+  </p>
+  <h2>Local setup</h2>
+  <p>
+    Install Node.js 22.19 or newer. Download the
+    <a href="https://github.com/axellapira/SEP-Navigator">repository</a>, open
+    its folder in a terminal and run
+  </p>
+  <pre>
+npm ci
+npm run prepare:data</pre>
+  <p>
+    Add this local stdio server to your MCP client’s configuration. Replace the
+    example with the absolute path to mcp.mjs. Restart the client.
+  </p>
+  <pre>
+{
+  "mcpServers": {
+    "sep": {
+      "command": "node",
+      "args": ["/absolute/path/to/SEP-Navigator/mcp.mjs"]
+    }
+  }
+}</pre>
+  <h2>Try these prompts</h2>
+  <ul>
+    <li>
+      Use bridge_reading_lists to connect Plato and Aristotle to Kant and Hume.
+      Show which direction each citation runs.
+    </li>
+    <li>
+      Use plan_study_session to find extra reading for those four entries within
+      30 minutes at 180 words per minute. Tell me which assigned entries the
+      plan misses.
+    </li>
+    <li>
+      Use audit_reading_list to find isolated readings in my syllabus and group
+      the rest by direct connections. Check against the graph before suggesting
+      additions.
+    </li>
+    <li>Search for virtue ethics and show the authors and archived links.</li>
+    <li>
+      Build the shortest reading path between Plato and Free Will. Show every
+      source.
+    </li>
+    <li>
+      Compare the neighbours of Aristotle and Kant, then list incoming citations
+      for the first result.
+    </li>
+  </ul>
+  <p>
+    The server reads only local Winter 2021 SEP metadata and links. It has no
+    access to your bookmarks or notes or full article text. A link doesn't imply agreement.
+    Verify claims against the original entries. The server makes no model calls.
+    Your chosen client may send results to an external service or have its own
+    fees.
+  </p>
+</html>
