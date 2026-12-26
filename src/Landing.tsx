@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Emblem } from "./Emblem";
 import {
   ArrowDown,
   ArrowUpRight,
   Search,
   Moon,
   Sun,
-  Shuffle,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import DepthImage from "./react-bits/depth-image";
 import { LifeStudy, LifeButton } from "./Life";
@@ -109,24 +109,80 @@ function FlagPrint() {
   );
 }
 const questions = [
-  ["time", "Does time really pass?", 5],
-  ["love", "Can we choose whom we love?", 6],
-  ["turing-test", "Can a machine think?", 7],
-  ["identity-personal", "What makes you the same person over time?", 4],
-  ["justice", "What do we owe each other?", 3],
-  ["beauty", "Is beauty in the eye of the beholder?", 2],
-  ["freewill", "Could I have done otherwise?", 4],
-  ["democracy", "Who should govern?", 1],
-  ["death", "Can death be bad for us?", 5],
-  ["friendship", "What makes someone a friend?", 6],
-  ["privacy", "Why does privacy matter?", 2],
-  ["life-meaning", "What gives a life meaning?", 0],
+  [
+    "time",
+    "Does time really pass?",
+    "A train travels at sixty miles an hour. If time moves too, what would you measure its speed against?",
+  ],
+  [
+    "love",
+    "Can we choose whom we love?",
+    "You can decide to stay with someone. Could you decide, just as deliberately, to fall in love with them?",
+  ],
+  [
+    "turing-test",
+    "Can a machine think?",
+    "Two strangers answer your questions in writing. One is a machine. If you can’t tell which, what have you learnt about thinking?",
+  ],
+  [
+    "identity-personal",
+    "Which one is you?",
+    "A teleporter makes a perfect copy of you on Mars. Then the machine fails to destroy the original. Who gets to go home?",
+  ],
+  [
+    "justice",
+    "Who gets the flute?",
+    "One child made it, another plays it beautifully, and a third has no toys at all. Each thinks the flute is theirs.",
+  ],
+  [
+    "beauty",
+    "Can taste be wrong?",
+    "You find a painting beautiful. I find it dull. When you ask me to look again, what do you hope I’ll see?",
+  ],
+  [
+    "freewill",
+    "Could I have done otherwise?",
+    "Rewind the world to the instant before you made a choice. Leave every detail exactly as it was. Could you choose differently?",
+  ],
+  [
+    "democracy",
+    "Why should I obey the majority?",
+    "A vote goes against you by a single ballot. What gives the winning side the right to decide for you?",
+  ],
+  [
+    "death",
+    "Can death be bad for us?",
+    "We seldom resent the centuries we missed before we were born. Why do we feel so differently about the ones we’ll miss after we die?",
+  ],
+  [
+    "friendship",
+    "What do friends owe each other?",
+    "Your closest friend asks you to lie on their behalf. Does friendship give you a reason to say yes?",
+  ],
+  [
+    "privacy",
+    "Who owns a secret?",
+    "You tell a friend something in confidence. Years later they put it in a memoir. Whose story was it to tell?",
+  ],
+  [
+    "life-meaning",
+    "Is a happy life enough?",
+    "Imagine a life spent doing something you adore, convinced it matters. Would it make a difference if you were mistaken?",
+  ],
 ] as const;
 
 function QuestionIndex({ open }: { open: () => void }) {
   const [first, change] = useState<number>(
     () => history.state?.questionOffset ?? 0,
   );
+  const [slug, question, puzzle] = questions[first];
+  const local = g.ids.get("/entries/" + slug + "/");
+  const entry = data.nodes[local];
+  function turn(step: number) {
+    const questionOffset = (first + step + questions.length) % questions.length;
+    change(questionOffset);
+    history.replaceState({ ...history.state, questionOffset }, "");
+  }
   const theme = useStore((s) => s.p.theme);
   function explore(local: number) {
     const { c: cat, topic } = data.nodes[local];
@@ -141,40 +197,32 @@ function QuestionIndex({ open }: { open: () => void }) {
           className="questionIndex"
           aria-labelledby="questionTitle"
         >
-          <div className="questionHead">
-            <h2 id="questionTitle" tabIndex={-1}>
-              Start with a question
-            </h2>
-            <LifeButton
-              aria-label="More questions"
-              title="More questions"
-              onClick={() => {
-                const questionOffset = (first + 3) % questions.length;
-                change(questionOffset);
-
-                history.replaceState({ ...history.state, questionOffset }, "");
-              }}
-            >
-              <Shuffle /> More questions
-            </LifeButton>
+          <div className="folio">
+            <span>
+              {String(first + 1).padStart(2, "0")} / {questions.length}
+            </span>
+            <button aria-label="Previous question" onClick={() => turn(-1)}>
+              <ArrowLeft />
+            </button>
+            <button aria-label="Next question" onClick={() => turn(1)}>
+              <ArrowRight />
+            </button>
           </div>
-          <div aria-live="polite">
-            {questions.slice(first, first + 3).map(([slug, question, icon]) => {
-              const local = g.ids.get("/entries/" + slug + "/");
-              const entry = data.nodes[local];
-              return (
-                <LifeButton
-                  key={slug}
-                  className="question"
-                  title={"Explore " + entry.name + " in the atlas"}
-                  onClick={() => explore(local)}
-                >
-                  <Emblem index={icon} />
-                  <span>{question}</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </LifeButton>
-              );
-            })}
+          <div className="puzzle" aria-live="polite" aria-atomic="true">
+            <h2 id="questionTitle" tabIndex={-1}>
+              {question}
+            </h2>
+            <p>{puzzle}</p>
+            <div className="puzzleSource">
+              <LifeButton
+                className="question"
+                onClick={() => explore(local)}
+                aria-label={"Explore " + entry.name + " in Atlas"}
+              >
+                {entry.name} <ArrowUpRight aria-hidden="true" />
+              </LifeButton>
+              <span>by {entry.author}</span>
+            </div>
           </div>
         </div>
         <CardSpread

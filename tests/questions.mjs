@@ -43,7 +43,7 @@ try {
     await click("Explore the map");
     await page.locator(".readingMap").waitFor();
     await page.goBack();
-    const rows = page.locator(".question");
+    const rows = page.locator("#questionTitle");
     await rows.first().waitFor();
     const editions = page.getByRole("group", { name: "Illustrated editions" });
     await editions.scrollIntoViewIfNeeded();
@@ -58,9 +58,9 @@ try {
     await page.goBack();
     await rows.first().waitFor();
     const names = new Set();
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 12; i++) {
       for (const label of await rows.allInnerTexts()) names.add(label);
-      await page.getByRole("button", { name: "More questions" }).click();
+      await page.getByRole("button", { name: "Next question" }).click();
     }
     assert.equal(names.size, 12);
     assert.ok(
@@ -68,7 +68,11 @@ try {
         .locator(".questionIndex")
         .evaluate((el) => el.scrollWidth <= el.clientWidth),
     );
-    await page.getByRole("button", { name: "Can a machine think?" }).click();
+    await click("Previous question");
+    assert.equal(await rows.innerText(), "Is a happy life enough?");
+    for (let i = 0; i < 3; i++) await click("Next question");
+    assert.equal(await rows.innerText(), "Can a machine think?");
+    await click("Explore The Turing Test in Atlas");
     await page
       .locator(".focusName")
       .getByText("The Turing Test", { exact: true })

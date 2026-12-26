@@ -358,59 +358,14 @@
   align-items: center;
   padding-block: clamp(58px, 7vw, 132px);
 }
-.questionHead {
-  display: contents;
-}
-.questionIndex {
-  display: grid;
-  min-width: 0;
-}
-.questionHead button {
-  grid-row: 3;
-  justify-self: start;
-  font-size: 14px;
-  gap: 10px;
-  margin-top: 16px;
-}
 .cover h2 {
   font: 500 clamp(48px, 6.3cqw, 108px)/0.97 var(--serif);
   letter-spacing: -0.065em;
   text-wrap: balance;
   margin: 0 0 32px;
 }
-.questionHead h2 {
-  max-width: 8em;
-  outline: none;
-}
-.cover .question {
-  width: 100%;
-  gap: 16px;
-  padding: 20px 0;
-  text-align: left;
-  font: 400 clamp(21px, 2.4cqw, 42px)/1.12 var(--serif);
-  letter-spacing: -0.035em;
-  border-top: 1px solid var(--rule);
-}
-.question:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-.question span {
-  flex: 1;
-}
-.question .plate {
-  width: 24px;
-  flex: none;
-}
-.question svg.lucide {
-  width: 24px;
-  height: 24px;
-  transition: transform 0.2s;
-}
 .finishSpread button:focus-visible {
   outline-color: #fff;
-}
-.question:is(:hover, :focus-visible) .lucide {
-  transform: translate(3px, -3px);
 }
 .bookSpread p,
 .finishSpread p {
@@ -477,14 +432,6 @@
     font-size: clamp(42px, 12vw, 64px);
     margin-bottom: 22px;
   }
-  .cover .question {
-    gap: 10px;
-    padding: 15px 0;
-    font-size: 21px;
-  }
-  .question .plate {
-    width: 20px;
-  }
   .flagPrint {
     width: 105%;
     margin-top: 6px;
@@ -504,10 +451,6 @@
 
 .cover .questionSpread .jacket {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-.questionIndex .questionHead button {
-  padding-inline: 12px;
-  border: 1px solid var(--rule);
 }
 .cover .bookSpread {
   background: var(--cardinal);
@@ -567,26 +510,91 @@
   .cover .sitemap {
     margin-left: -10px;
   }
-  .cover .question {
-    padding-inline: 10px;
-  }
 }
 @media (max-width: 760px) {
   .cover .questionSpread .jacket {
     grid-template-columns: 100%;
     gap: 12px;
   }
-  .questionHead h2 {
-    max-width: none;
-    font-size: clamp(37px, 10vw, 50px);
-    text-wrap: balance;
+}
+.questionIndex {
+  min-width: 0;
+}
+.folio,
+.puzzleSource {
+  display: flex;
+  align-items: center;
+}
+.folio {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: clamp(20px, 2.4vw, 40px);
+}
+.folio span {
+  margin-right: auto;
+  font:
+    13px ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.folio button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.folio button svg {
+  width: 21px;
+  stroke-width: 1.5;
+}
+.puzzle {
+  min-height: clamp(320px, 27cqw, 448px);
+}
+.cover .puzzle h2 {
+  font-size: clamp(44px, 5.45cqw, 93px);
+  line-height: 1.01;
+  margin: 0 0 0.36em;
+  outline: none;
+}
+.puzzle p {
+  max-width: 36ch;
+  font: 400 clamp(19px, 1.85cqw, 31px)/1.38 var(--serif);
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: pretty;
+}
+.puzzleSource {
+  gap: 2px 12px;
+  margin-top: 1.5em;
+  flex-wrap: wrap;
+}
+.puzzleSource span {
+  font-size: 15px;
+  color: color-mix(in srgb, var(--text) 77%, var(--paper));
+}
+.cover .question {
+  gap: 6px;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-align: left;
+}
+.question svg {
+  width: 17px;
+  flex: none;
+}
+@media (max-width: 760px) {
+  .puzzle {
+    min-height: 320px;
+  }
+  .cover .puzzle h2 {
+    font-size: clamp(35px, 10vw, 52px);
+  }
+  .puzzleSource {
+    margin-top: 14px;
   }
 }
-
-.cover .question .plate {
-  color: inherit;
-}
-
 .cover .editions {
   height: auto;
   aspect-ratio: 1.62;
@@ -594,7 +602,9 @@
   min-width: 0;
 }
 @media (max-width: 760px) {
-  .editions {
+  .cover .editions {
+    min-height: 0;
+    height: min(58cqw, 290px);
     grid-row: 1;
     max-width: 480px;
     justify-self: center;
