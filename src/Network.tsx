@@ -361,7 +361,7 @@ export function Field({
       }
       const play = game.current;
       const focus = held ?? hover ?? (play ? play.preview : (local ?? chosen));
-      if (focus != null && active.has(focus)) {
+      if (!play && focus != null && active.has(focus)) {
         const a = screen(focus);
         if (!running) {
           ctx.fillStyle = dark ? "#090e1899" : "#f7f4ebad";
@@ -383,14 +383,14 @@ export function Field({
       }
       paintNodes(
         ctx,
-        !running && focus != null && active.has(focus) ? focus : null,
+        !play && !running && focus != null && active.has(focus) ? focus : null,
       );
       if (play) {
         const hub = screen(play.current);
         for (const i of pool) {
           const a = screen(i);
           const goal = i === play.target,
-            hot = i === play.hint || i === play.preview,
+            hot = i === play.hint || (i === focus && i !== play.current),
             here = i === play.current;
           if (!(goal || hot || here || play.trail.includes(i))) continue;
           ctx.strokeStyle = goal
@@ -402,10 +402,14 @@ export function Field({
                 : "#27241e";
           ctx.lineWidth = goal || hot ? 3 : 1.5;
           if (goal || hot) {
+            ctx.save();
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.shadowBlur = 7;
             ctx.beginPath();
             ctx.moveTo(hub.x, hub.y);
             ctx.lineTo(a.x, a.y);
             ctx.stroke();
+            ctx.restore();
           }
           outlineCell(ctx, a, size(i) + 4);
           if (here || goal) {
@@ -424,7 +428,7 @@ export function Field({
       ctx.lineWidth = 4;
       const focusVisible = focus != null && active.has(focus);
       const order = play
-        ? [...new Set([play.target, play.hint, play.current, focus, ...ranked])]
+        ? [...new Set([play.target, play.hint, play.current, ...ranked])]
         : focusVisible
           ? [focus, ...ranked.filter((j) => adj[focus].has(j))]
           : ranked;
@@ -791,7 +795,7 @@ export function Field({
           aria-label="Stir the field"
           onClick={() => resetField.current()}
         >
-          ∿
+          {race ? "Stir" : "∿"}
         </button>
         {[
           [1.5, Plus, "Zoom in"],
@@ -804,7 +808,7 @@ export function Field({
             aria-label={title}
             onClick={() => controls.current(z)}
           >
-            <Icon />
+            {race ? title : <Icon />}
           </button>
         ))}
       </div>

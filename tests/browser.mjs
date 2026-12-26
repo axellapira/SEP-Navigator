@@ -227,7 +227,7 @@ try {
           scale: "css",
         });
       }
-      if (await button("Hint +15s").isEnabled()) await click("Hint +15s");
+      if (await button("Hint").isEnabled()) await click("Hint");
       await page.locator(".choices .primary").first().click();
       if (await button("Retry").count()) break;
     }
@@ -238,7 +238,7 @@ try {
     await click("Start 60 seconds");
     await page.locator("section .btn:visible").first().click();
     await click("Exit");
-    await click("Blind");
+    await click("Shuffle");
     await click("Start race");
     await page.locator(".choices button").first().click();
     await click("Give up");
@@ -279,7 +279,7 @@ try {
   await low.getByRole("button", { name: "Play Game of Life" }).waitFor();
   assert.equal(await low.locator(".depth-image__canvas").count(), 0);
   await low.getByRole("button", { name: "Open the atlas" }).click();
-  await low.getByRole("button", { name: "Random entry" }).click();
+  await low.getByRole("button", { name: "Surprise me" }).click();
   await low.waitForSelector(".sheet");
   await low.getByRole("button", { name: "Close article" }).click();
   await low.waitForSelector(".atlasMeaning canvas");

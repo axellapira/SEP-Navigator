@@ -685,8 +685,19 @@ const CardSpread = ({
     reduced,
   };
 
+  const previousDeck = useRef(deck);
   useIsoLayoutEffect(() => {
     const engine = getEngine();
+    // Keep each book's current angle as it moves to a new slot in the fan.
+    const previous = previousDeck.current;
+    if (engine.dealt && !reduced && previous.length === count && deck.some((card,i)=>card.id !== previous[i].id)) {
+      const turns = engine.states.map(state => state.turn.x);
+      deck.forEach((card,i) => {
+        const from = previous.findIndex(old=>old.id === card.id);
+        engine.states[i].turn.x = from < 0 ? angles[i] * 0.65 : turns[from];
+      });
+    }
+    previousDeck.current = deck;
     engine.view = shell.current?.ownerDocument.defaultView ?? window;
     engine.sync(settings);
   });

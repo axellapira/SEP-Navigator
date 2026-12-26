@@ -1,0 +1,307 @@
+.desk main.middleGround {
+  width: min(880px, 100%);
+  padding: clamp(24px, 5vh, 58px) clamp(18px, 4vw, 48px) 55px;
+}
+.mgHeading,
+.mgStatus,
+.mgChoices > *,
+.mgActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mgHeading,
+.mgStatus {
+  justify-content: space-between;
+}
+.mgHeading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.desk .middleGround .mgHeading h1 {
+  font: 600 clamp(24px, 3vw, 34px)/1.12 var(--serif);
+  margin: 0;
+  letter-spacing: -0.05em;
+}
+.mgHeading span {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: var(--dim);
+}
+.mgStatus {
+  font:
+    600 12px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 30px 0 16px;
+}
+.middleGround h2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18% minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  font: 600 clamp(32px, 4.4vw, 56px)/1.08 var(--serif);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.middleGround h2 span:last-child {
+  text-align: right;
+}
+.middleGround em {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font: 500 36px var(--serif);
+}
+.middleGround em:before,
+.middleGround em:after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  flex: 1;
+}
+.mgPrompt {
+  font-size: 17px;
+  margin: 24px 0;
+}
+.mgChoices {
+  border-bottom: 1px solid var(--line);
+}
+.mgChoices > * {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 10px;
+  border-top: 1px solid var(--line);
+  min-height: 58px;
+  font: 500 23px/1.2 var(--serif);
+  letter-spacing: -0.035em;
+}
+.mgChoices b,
+.mgChoices small {
+  font:
+    500 13px "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.mgChoices b {
+  font-family: monospace;
+  color: var(--accent);
+}
+.mgChoices small {
+  margin: 0 0 0 auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.middleGround .mgChoices button:hover {
+  background: var(--active);
+  color: var(--accent);
+}
+.middleGround {
+  --success: #80e4b1;
+}
+[data-theme="light"] .middleGround {
+  --success: #116140;
+}
+.mgPrompt strong {
+  margin-right: 0.55em;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.mgSuccess {
+  color: var(--success);
+}
+.mgMiss {
+  color: var(--accent);
+}
+.mgChoices small {
+  text-align: right;
+}
+.mgChoices small span {
+  display: block;
+  font-weight: 700;
+}
+.mgWrong {
+  background: var(--active);
+  color: var(--accent);
+}
+.mgRight {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  font-weight: 650;
+}
+.mgHit {
+  background: #12613f;
+  color: white;
+}
+.mgChoices :is(.mgRight, .mgWrong) :is(b, small) {
+  color: inherit;
+}
+.mgReveal {
+  margin: 18px 0;
+}
+.middleGround table {
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.middleGround caption {
+  text-align: left;
+  margin: 12px 0;
+}
+.middleGround :is(th, td) {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.middleGround th:first-child {
+  width: 34%;
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .middleGround table {
+    font-size: 12px;
+  }
+}
+.mgReveal p,
+.mgReveal strong {
+  display: block;
+  margin: 8px 0 0;
+}
+.mgActions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.middleGround details,
+.mgHint {
+  display: block;
+  font-size: 14px;
+  color: var(--dim);
+  margin: 17px 0;
+}
+.middleGround summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.middleGround details p {
+  max-width: 70ch;
+  margin: 10px 0;
+}
+@media (max-width: 640px) {
+  .mgHeading span {
+    font-size: 11px;
+  }
+  .mgStatus {
+    margin: 20px 0 12px;
+    font-size: 11px;
+  }
+  .middleGround h2 {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    font-size: clamp(28px, 8vw, 36px);
+  }
+  .middleGround h2 span:last-child {
+    text-align: left;
+  }
+  .middleGround em {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+  .middleGround em:before {
+    flex: 0 0 14px;
+  }
+  .mgPrompt {
+    font-size: 15px;
+    margin: 15px 0;
+  }
+  .mgChoices > * {
+    font-size: 20px;
+    gap: 10px;
+    padding: 12px 4px;
+    min-height: 51px;
+    overflow-wrap: anywhere;
+  }
+  .mgChoices small {
+    max-width: 64px;
+    text-align: right;
+  }
+  .mgActions {
+    gap: 6px;
+  }
+  .mgActions .btn {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}
+.mgModes {
+  display: flex;
+  gap: 22px;
+}
+.mgModes button {
+  font-weight: 600;
+  color: var(--dim);
+  padding: 12px 0;
+}
+.middleGround .mgModes button[aria-pressed="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+  background: transparent;
+}
+.mgModes + .mgStatus {
+  margin-top: 16px;
+}
+.mgRule {
+  display: block;
+  margin-top: 5px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.mgPrompt {
+  scroll-margin-top: 12px;
+}
+.mgPartial,
+.mgNear {
+  color: #8c5308;
+}
+[data-theme="dark"] :is(.mgPartial, .mgNear) {
+  color: #ffcd77;
+}
+.mgNear {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.mgChoices .mgNear :is(b, small) {
+  color: inherit;
+}
+.bridgeMap {
+  margin: 0 0 12px;
+  border-top: 1px solid var(--line);
+}
+.bridgeMap canvas {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 34vh, 340px);
+  touch-action: none;
+  cursor: grab;
+}
+.bridgeMap canvas:active {
+  cursor: grabbing;
+}
+.bridgeMap figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+}
+.bridgeMap button {
+  min-height: 32px;
+  color: var(--accent);
+}

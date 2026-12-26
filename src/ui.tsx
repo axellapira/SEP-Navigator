@@ -60,21 +60,27 @@ export function Rows({
   );
 }
 export function Picker({
+  heading,
   label,
   i,
   choose,
 }: {
+  heading?: boolean;
   label: string;
   i: number;
   choose: (i: number) => void;
 }) {
   const [q, query] = useState<string | null>(null);
   return (
-    <div className="picker">
-      <small>{label}</small>
+    <div className={heading ? "picker articleHeading" : "picker"}>
+      {!heading && <small>{label}</small>}
       <label className="field">
         <Search />
+        {heading && q === null && (
+          <span aria-hidden="true">{data.nodes[i]?.name}</span>
+        )}
         <input
+          placeholder={heading ? label : undefined}
           aria-label={label}
           value={q ?? data.nodes[i]?.name ?? ""}
           onFocus={() => query("")}

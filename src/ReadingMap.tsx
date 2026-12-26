@@ -217,62 +217,64 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
   }
   return (
     <section className={"readingMap" + (expanded ? " expandedMap" : "")}>
-      <div className="mapHeading">
-        <h2>Map of ideas</h2>
-        <div>
-          {["Overview", "Compare axes"].map((t, k) => (
-            <button key={t} aria-pressed={view === k} onClick={() => mode(k)}>
-              {t}
-            </button>
-          ))}
-          <button
-            aria-label={expanded ? "Exit expanded map" : "Expand map"}
-            onClick={() => expand(!expanded)}
-          >
-            {expanded ? <Shrink size={16} /> : <Expand size={16} />}
+      <div className="mapTools">
+        <div className="projectionTabs" role="group" aria-label="3D projection">
+          {(Object.keys(descriptions) as Layout[])
+            .filter((name) => layouts.UMAP || name === "UMAP")
+            .map((name) => (
+              <button
+                key={name}
+                title={descriptions[name]}
+                aria-pressed={!compare && layout === name}
+                onClick={() => {
+                  mode(0);
+                  setLayout(name);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          <button aria-pressed={compare} onClick={() => mode(1)}>
+            Compare axes
           </button>
         </div>
+        <div
+          className="disciplineKey"
+          role="group"
+          aria-label="Highlight a discipline"
+        >
+          {data.categories.map((name, k) => (
+            <button
+              key={name}
+              aria-label={name}
+              title={name}
+              aria-pressed={highlight === k}
+              onClick={() => setHighlight(highlight === k ? null : k)}
+            >
+              <i style={{ background: palette[k] }} />
+              <span>
+                {["Metaphysics", "History", "Knowledge", "Ethics", "Logic"][
+                  k
+                ] ?? name}
+              </span>
+            </button>
+          ))}
+        </div>
+        <button
+          aria-label={expanded ? "Exit expanded map" : "Expand map"}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded ? <Shrink size={17} /> : <Expand size={17} />}
+        </button>
       </div>
-      {compare ? (
+      {compare && (
         <p>
           {neural
             ? "Search 100,000 words and phrases. Pick a term to rank articles by its meaning, or compare three at once."
             : "Choose three reference concepts."}
         </p>
-      ) : layouts.UMAP ? (
-        <div className="layoutBar">
-          <div role="group" aria-label="3D projection">
-            {(Object.keys(descriptions) as Layout[]).map((name) => (
-              <button
-                key={name}
-                aria-pressed={layout === name}
-                onClick={() => setLayout(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <span aria-live="polite">{descriptions[layout]}</span>
-        </div>
-      ) : (
-        <p>Drag to orbit the cloud or select an article.</p>
       )}
-      <div
-        className="disciplineKey"
-        role="group"
-        aria-label="Highlight a discipline"
-      >
-        {data.categories.map((name, k) => (
-          <button
-            key={name}
-            aria-pressed={highlight === k}
-            onClick={() => setHighlight(highlight === k ? null : k)}
-          >
-            <i style={{ background: palette[k] }} />
-            {name}
-          </button>
-        ))}
-      </div>
+      {isPCA && <p>{descriptions.PCA}</p>}
       {compare && legacy && (
         <>
           {(!neural || terms.vocab) && (
@@ -329,9 +331,11 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
           other={compare || !active.has(other) ? undefined : other}
         />
         <div className="mapDetail">
-          <Picker label="Find an article" i={i} choose={choose} />
-          <small>
-            {data.categories[article.c]} · {article.topic}
+          <Picker heading label="Find an article" i={i} choose={choose} />
+          <small className="entryMeta">{article.author}</small>
+          <small className="entryTopic">
+            <i style={{ background: palette[article.c] }} />
+            {article.topic}
           </small>
           {axes && <output className="cosines">{scores(i)}</output>}
           <div className="actions">
@@ -345,12 +349,15 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
               Read <ArrowUpRight />
             </Button>
             <Button
+              variant="ghost"
               aria-pressed={saved.includes(article.id)}
               onClick={() => save({ saved: toggle(saved, article.id) })}
             >
               {saved.includes(article.id) ? "Saved" : "Save"}
             </Button>
-            <Button onClick={openAtlas}>Show citations</Button>
+            <Button variant="ghost" onClick={openAtlas}>
+              Show citations
+            </Button>
           </div>
           {!axes && (
             <div className="pairScore">
@@ -407,21 +414,20 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
               )}
             </>
           ) : (
-            <h3>Closest texts</h3>
+            <h3>Related articles</h3>
           )}
           {!related.length && <p>No shared matches. Try changing a concept.</p>}
           {(axes ? matches.slice(page * 10, page * 10 + 10) : related).map(
             (j: number) => (
               <button key={j} className="row" onClick={() => choose(j)}>
-                <span>
+                <span className={axes ? "rankedMatch" : "matchLine"}>
                   {data.nodes[j].name}
-                  <small>
+                  <small title={axes ? undefined : "Cosine similarity"}>
                     {axes
                       ? sortBy === 3
                         ? scores(j)
                         : scoreLabel(axes.scores[sortBy][j]) + " similarity"
-                      : scoreLabel(cosine(vectors[i], vectors[j])) +
-                        " similarity"}
+                      : scoreLabel(cosine(vectors[i], vectors[j]))}
                   </small>
                 </span>
               </button>
@@ -440,9 +446,9 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
           mean two writers disagree about the same subject.
         </p>
         <p>
-          Drag to rotate the map. Select a discipline to highlight its articles
-          and select it again to clear. Colours show each article’s primary
-          discipline in the archive.
+          {layouts.UMAP && descriptions[layout]} Drag to rotate the map. Select
+          a discipline to highlight its articles and select it again to clear.
+          Colours show each article’s primary discipline in the archive.
           {layouts.UMAP &&
             " t-SNE and UMAP emphasize local neighbourhoods. PCA lets you choose three perpendicular directions, ordered by how much variation they capture."}{" "}
           Nearby points are an approximation. The teal line joins the pair you
@@ -468,15 +474,6 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
           and nine archived SEP articles from 2019–21. Revisions may differ from
           the Winter 2021 reader.
         </p>
-        {data.categories.map((c, k) => (
-          <span
-            key={c}
-            className="mapKey"
-            style={{ color: "var(--c" + k + ")" }}
-          >
-            {c}
-          </span>
-        ))}
       </details>
     </section>
   );

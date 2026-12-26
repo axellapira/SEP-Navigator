@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Zap } from "lucide-react";
+
 import { all, data, g, save, useStore } from "./store";
 import { lightningRound } from "./graph.mjs";
 import { Button } from "./ui";
@@ -59,9 +59,7 @@ export default function Lightning({ leave }: { leave: () => void }) {
   return (
     <main>
       <div className="line">
-        <span className="eyebrow">
-          <Zap /> Lightning
-        </span>
+        <span className="eyebrow">Lightning</span>
         <button onClick={leave}>Exit</button>
       </div>
       {!until || !left ? (

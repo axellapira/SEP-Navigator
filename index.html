@@ -10,8 +10,101 @@
     <link rel="icon" href="data:," />
     <title>SEP Navigator — Atlas of Philosophy</title>
     <link rel="preload" as="fetch" href="./atlas.json" crossorigin />
+    <style>
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        background: #fff;
+        color: #8c1515;
+        font:
+          32px/1 Georgia,
+          serif;
+        letter-spacing: -0.05em;
+      }
+      [data-theme="dark"] #opening {
+        background: #101011;
+        color: #ff777f;
+      }
+      #opening svg {
+        display: block;
+        width: 90px;
+        height: 90px;
+        fill: currentColor;
+      }
+      #opening path {
+        opacity: 0;
+        animation: pulsar 840ms steps(1, end) infinite;
+      }
+      #opening path:nth-child(2) {
+        animation-delay: -560ms;
+      }
+      #opening path:nth-child(3) {
+        animation-delay: -280ms;
+      }
+      @keyframes pulsar {
+        0% {
+          opacity: 1;
+        }
+        33.333% {
+          opacity: 0;
+        }
+      }
+      #opening.done {
+        opacity: 0;
+        transition: opacity 0.22s;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #opening path {
+          animation: none;
+        }
+        #opening path:first-child {
+          opacity: 1;
+        }
+        #opening.done {
+          transition: none;
+        }
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("sep-theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+      if (!location.hash && !location.search.includes("race=")) {
+        const simple =
+          navigator.hardwareConcurrency <= 2 || navigator.connection?.saveData;
+        for (const name of simple ? ["normal"] : ["normal", "depth"]) {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.href = "./thinker-" + name + ".webp";
+          document.head.appendChild(link);
+        }
+      }
+    </script>
   </head>
   <body style="margin: 0; background: #ffffff">
+    <div id="opening" role="status" aria-label="Loading SEP Navigator">
+      <svg viewBox="0 0 15 15" aria-hidden="true">
+        <path
+          d="M1 3h.85v.85h-.85zM1 4h.85v.85h-.85zM1 5h.85v.85h-.85zM1 9h.85v.85h-.85zM1 10h.85v.85h-.85zM1 11h.85v.85h-.85zM3 1h.85v.85h-.85zM3 6h.85v.85h-.85zM3 8h.85v.85h-.85zM3 13h.85v.85h-.85zM4 1h.85v.85h-.85zM4 6h.85v.85h-.85zM4 8h.85v.85h-.85zM4 13h.85v.85h-.85zM5 1h.85v.85h-.85zM5 6h.85v.85h-.85zM5 8h.85v.85h-.85zM5 13h.85v.85h-.85zM6 3h.85v.85h-.85zM6 4h.85v.85h-.85zM6 5h.85v.85h-.85zM6 9h.85v.85h-.85zM6 10h.85v.85h-.85zM6 11h.85v.85h-.85zM8 3h.85v.85h-.85zM8 4h.85v.85h-.85zM8 5h.85v.85h-.85zM8 9h.85v.85h-.85zM8 10h.85v.85h-.85zM8 11h.85v.85h-.85zM9 1h.85v.85h-.85zM9 6h.85v.85h-.85zM9 8h.85v.85h-.85zM9 13h.85v.85h-.85zM10 1h.85v.85h-.85zM10 6h.85v.85h-.85zM10 8h.85v.85h-.85zM10 13h.85v.85h-.85zM11 1h.85v.85h-.85zM11 6h.85v.85h-.85zM11 8h.85v.85h-.85zM11 13h.85v.85h-.85zM13 3h.85v.85h-.85zM13 4h.85v.85h-.85zM13 5h.85v.85h-.85zM13 9h.85v.85h-.85zM13 10h.85v.85h-.85zM13 11h.85v.85h-.85z"
+        />
+        <path
+          d="M0 4h.85v.85h-.85zM0 10h.85v.85h-.85zM1 4h.85v.85h-.85zM1 10h.85v.85h-.85zM2 4h.85v.85h-.85zM2 5h.85v.85h-.85zM2 9h.85v.85h-.85zM2 10h.85v.85h-.85zM4 0h.85v.85h-.85zM4 1h.85v.85h-.85zM4 2h.85v.85h-.85zM4 5h.85v.85h-.85zM4 6h.85v.85h-.85zM4 8h.85v.85h-.85zM4 9h.85v.85h-.85zM4 12h.85v.85h-.85zM4 13h.85v.85h-.85zM4 14h.85v.85h-.85zM5 2h.85v.85h-.85zM5 4h.85v.85h-.85zM5 6h.85v.85h-.85zM5 8h.85v.85h-.85zM5 10h.85v.85h-.85zM5 12h.85v.85h-.85zM6 4h.85v.85h-.85zM6 5h.85v.85h-.85zM6 9h.85v.85h-.85zM6 10h.85v.85h-.85zM8 4h.85v.85h-.85zM8 5h.85v.85h-.85zM8 9h.85v.85h-.85zM8 10h.85v.85h-.85zM9 2h.85v.85h-.85zM9 4h.85v.85h-.85zM9 6h.85v.85h-.85zM9 8h.85v.85h-.85zM9 10h.85v.85h-.85zM9 12h.85v.85h-.85zM10 0h.85v.85h-.85zM10 1h.85v.85h-.85zM10 2h.85v.85h-.85zM10 5h.85v.85h-.85zM10 6h.85v.85h-.85zM10 8h.85v.85h-.85zM10 9h.85v.85h-.85zM10 12h.85v.85h-.85zM10 13h.85v.85h-.85zM10 14h.85v.85h-.85zM12 4h.85v.85h-.85zM12 5h.85v.85h-.85zM12 9h.85v.85h-.85zM12 10h.85v.85h-.85zM13 4h.85v.85h-.85zM13 10h.85v.85h-.85zM14 4h.85v.85h-.85zM14 10h.85v.85h-.85z"
+        />
+        <path
+          d="M1 3h.85v.85h-.85zM1 4h.85v.85h-.85zM1 10h.85v.85h-.85zM1 11h.85v.85h-.85zM2 4h.85v.85h-.85zM2 5h.85v.85h-.85zM2 9h.85v.85h-.85zM2 10h.85v.85h-.85zM3 1h.85v.85h-.85zM3 4h.85v.85h-.85zM3 6h.85v.85h-.85zM3 8h.85v.85h-.85zM3 10h.85v.85h-.85zM3 13h.85v.85h-.85zM4 1h.85v.85h-.85zM4 2h.85v.85h-.85zM4 3h.85v.85h-.85zM4 5h.85v.85h-.85zM4 6h.85v.85h-.85zM4 8h.85v.85h-.85zM4 9h.85v.85h-.85zM4 11h.85v.85h-.85zM4 12h.85v.85h-.85zM4 13h.85v.85h-.85zM5 2h.85v.85h-.85zM5 4h.85v.85h-.85zM5 6h.85v.85h-.85zM5 8h.85v.85h-.85zM5 10h.85v.85h-.85zM5 12h.85v.85h-.85zM6 3h.85v.85h-.85zM6 4h.85v.85h-.85zM6 5h.85v.85h-.85zM6 9h.85v.85h-.85zM6 10h.85v.85h-.85zM6 11h.85v.85h-.85zM8 3h.85v.85h-.85zM8 4h.85v.85h-.85zM8 5h.85v.85h-.85zM8 9h.85v.85h-.85zM8 10h.85v.85h-.85zM8 11h.85v.85h-.85zM9 2h.85v.85h-.85zM9 4h.85v.85h-.85zM9 6h.85v.85h-.85zM9 8h.85v.85h-.85zM9 10h.85v.85h-.85zM9 12h.85v.85h-.85zM10 1h.85v.85h-.85zM10 2h.85v.85h-.85zM10 3h.85v.85h-.85zM10 5h.85v.85h-.85zM10 6h.85v.85h-.85zM10 8h.85v.85h-.85zM10 9h.85v.85h-.85zM10 11h.85v.85h-.85zM10 12h.85v.85h-.85zM10 13h.85v.85h-.85zM11 1h.85v.85h-.85zM11 4h.85v.85h-.85zM11 6h.85v.85h-.85zM11 8h.85v.85h-.85zM11 10h.85v.85h-.85zM11 13h.85v.85h-.85zM12 4h.85v.85h-.85zM12 5h.85v.85h-.85zM12 9h.85v.85h-.85zM12 10h.85v.85h-.85zM13 3h.85v.85h-.85zM13 4h.85v.85h-.85zM13 10h.85v.85h-.85zM13 11h.85v.85h-.85z"
+        />
+      </svg>
+      SEP Navigator
+      <noscript>This site requires JavaScript.</noscript>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,0 +1,14 @@
+.racePrint {
+  width: 116%;
+  overflow: visible;
+  transform: rotate(-12deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trackRunner {
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  .finishSpread:has(.pageLink:is(:hover, :focus-visible)) .trackRunner,
+  .racePrint:hover .trackRunner {
+    transform: translateX(145px);
+  }
+}

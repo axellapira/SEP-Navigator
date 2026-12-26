@@ -37,7 +37,7 @@ test("shortest routes traverse links in either direction and respect filters", (
   assert.deepEqual(fixture.path(0, 5), []);
   assert.deepEqual(fixture.common(0, 2), [1]);
 });
-test("daily races are deterministic and playable", () => {
+test("seeded challenges are reproducible and playable", () => {
   const pool = data.nodes.map((_, i) => i);
   for (let seed = 20500; seed < 20530; seed++) {
     const pick = () => challenge(pool, g.path, 4, random(seed));

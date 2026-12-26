@@ -1,3 +1,4 @@
+import TrackPrint from "./TrackPrint";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 import DepthImage from "./react-bits/depth-image";
 import { LifeStudy, LifeButton } from "./Life";
-import { pages, icons } from "./navigation";
+import { homePages } from "./navigation";
 
 import Swap from "./react-bits/3d-letter-swap";
 import StaggeredText from "./react-bits/staggered-text";
@@ -21,50 +22,89 @@ import "./landing.css";
 import CardSpread from "./react-bits/card-spread";
 import { books } from "./covers";
 
-// Reuse the Atlas projection, without loading a second graph engine.
+// Draw the same UMAP points as Atlas without loading the embedding index.
 function IdeaPrint() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = canvas.current!;
+    const ctx = el.getContext("2d");
+    if (!ctx) return;
     const controller = new AbortController();
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        fetch("./ideas-3d.json", { signal: controller.signal })
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const highlights = new Set(
+      questions.map(([slug]) => g.ids.get("/entries/" + slug + "/")),
+    );
+    let visible = false,
+      loading = false,
+      frame = 0,
+      last = 0,
+      angle = -0.32;
+    let points: number[][] = [];
+    const draw = (now: number) => {
+      if (last && now - last < 40) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      if (last) angle += Math.min(100, now - last) * 0.000105;
+      last = now;
+      const sin = Math.sin(angle),
+        cos = Math.cos(angle);
+      ctx.clearRect(0, 0, 1200, 680);
+      for (const [x, y, z, highlight] of points) {
+        const depth = x * sin + z * cos;
+        const perspective = 1 / (1 - depth * 0.21);
+        const size = (highlight ? 16 : 6) * perspective;
+        const u = 600 + 546 * (x * cos - z * sin) * perspective;
+        const v = 340 + 405 * (y + depth * 0.19) * perspective;
+        ctx.globalAlpha = highlight
+          ? 1
+          : Math.min(1, Math.max(0.2, 0.68 + depth * 0.35));
+        ctx.fillStyle = highlight ? "#ffdfc5" : "#ff8585";
+        ctx.fillRect(
+          Math.round(u - size / 2),
+          Math.round(v - size / 2),
+          Math.round(size),
+          Math.round(size),
+        );
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(draw);
+    };
+    function sync() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (!visible || document.hidden || controller.signal.aborted) return;
+      if (points.length) frame = requestAnimationFrame(draw);
+      else if (!loading) {
+        loading = true;
+        fetch("./layouts.json", { signal: controller.signal })
           .then((r) => r.json())
-          .then((rows: number[][]) => {
-            const c = el.getContext("2d");
-            if (!c) return;
-            c.fillStyle = "#ff8585";
-            for (const [x, y] of rows)
-              c.fillRect(
-                Math.round(x * 0.114) + 20,
-                Math.round(y * 0.063) + 20,
-                6,
-                6,
-              );
-            c.fillStyle = "#ffdfc5";
-            for (const [slug] of questions) {
-              const [x, y] = rows[g.ids.get("/entries/" + slug + "/")];
-              c.fillRect(
-                Math.round(x * 0.114) + 14,
-                Math.round(y * 0.063) + 14,
-                18,
-                18,
-              );
-            }
+          .then(({ UMAP }: { UMAP: number[][] }) => {
+            points = UMAP.map(([x, y, z], i) => [
+              (x - 5000) / 5000,
+              (y - 5000) / 5000,
+              (z - 5000) / 5000,
+              Number(highlights.has(i)),
+            ]).sort((a, b) => a[3] - b[3]);
+            sync();
           })
           .catch(() => {
             if (!controller.signal.aborted) el.hidden = true;
           });
-      },
-      { rootMargin: "300px" },
-    );
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
     observer.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
     return () => {
       controller.abort();
       observer.disconnect();
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
     };
   }, []);
   return (
@@ -75,37 +115,6 @@ function IdeaPrint() {
       aria-hidden="true"
       ref={canvas}
     />
-  );
-}
-function FlagPrint() {
-  const corner = (x: number, y: number) => [
-    x * 28,
-    y * 25 + 36 * Math.sin(x * 0.39 + y * 0.13) + 1.2 * x,
-  ];
-  return (
-    <svg
-      className="flagPrint"
-      viewBox="0 0 616 290"
-      aria-hidden="true"
-      fill="currentColor"
-    >
-      {Array.from({ length: 220 }, (_, i) => {
-        const x = i % 22,
-          y = Math.floor(i / 22);
-        if ((x + y) % 2) return null;
-        return (
-          <polygon
-            key={i}
-            points={[
-              corner(x, y),
-              corner(x + 1, y),
-              corner(x + 1, y + 1),
-              corner(x, y + 1),
-            ].join(" ")}
-          />
-        );
-      })}
-    </svg>
   );
 }
 const questions = [
@@ -171,6 +180,9 @@ const questions = [
   ],
 ] as const;
 
+const questionBooks = [0, 3, 5, 6, 7, 1, 4, 8, 9, 10, 11, 12].map(
+  (index, i) => ({ ...books[index], slug: questions[i][0] }),
+);
 function QuestionIndex({ open }: { open: () => void }) {
   const [first, change] = useState<number>(
     () => history.state?.questionOffset ?? 0,
@@ -226,7 +238,12 @@ function QuestionIndex({ open }: { open: () => void }) {
           </div>
         </div>
         <CardSpread
-          cards={books}
+          cards={[-2, -1, 0, 1, 2].map(
+            (offset) =>
+              questionBooks[
+                (first + offset + questions.length) % questions.length
+              ],
+          )}
           className="editions"
           ariaLabel="Illustrated editions"
           theme={theme}
@@ -239,7 +256,10 @@ function QuestionIndex({ open }: { open: () => void }) {
           lift={38}
           shadow={0.23}
           maxScale={1.4}
-          onCardClick={(card) => explore(g.search(card.alt!, 1)[0])}
+          onCardClick={(card) => {
+            const book = questionBooks.find((item) => item.id === card.id);
+            if (book) explore(g.ids.get("/entries/" + book.slug + "/"));
+          }}
         />
       </div>
     </div>
@@ -279,11 +299,9 @@ export default function Landing({
       <div className="jacket">
         <div className="mast">
           <div className="sitemap" role="navigation" aria-label="Main">
-            {pages.map((s, i) => {
-              const Icon = icons[i];
+            {homePages.map((s, i) => {
               return (
                 <LifeButton key={s} onClick={() => navigate(i)}>
-                  <Icon aria-hidden="true" />
                   <Swap
                     as="span"
                     theme={theme}
@@ -426,10 +444,10 @@ export default function Landing({
               route and beat your best time.
             </p>
             <LifeButton className="pageLink" onClick={() => navigate(1)}>
-              Choose a race <ArrowUpRight />
+              Open Speedrun
             </LifeButton>
           </div>
-          <FlagPrint />
+          <TrackPrint />
         </div>
       </div>
     </div>

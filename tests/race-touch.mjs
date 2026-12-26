@@ -13,9 +13,13 @@ try {
   page.on("pageerror", (e) => errors.push(e));
   await page.goto(
     (process.env.PREVIEW || "http://127.0.0.1:4173/") +
-      "?race=/entries/peirce-benjamin/,/entries/peirce/",
+      "?race=/entries/peirce-benjamin/,/entries/peirce/&blind=1",
   );
   await page.getByRole("button", { name: "Start race" }).tap();
+  await page
+    .locator(".choices .primary")
+    .filter({ hasText: "Peirce" })
+    .waitFor();
   const canvas = page.locator(".raceMap canvas[data-physics=settled]");
   await canvas.waitFor();
   await page.getByLabel("Filter connections").fill("logic");
@@ -45,7 +49,7 @@ try {
   });
   await canvas.tap({ position: point });
   await page.getByRole("heading", { name: "Perfect route!" }).waitFor();
-  await page.getByLabel("3 stars").waitFor();
+  await page.getByText(/Personal best/).waitFor();
   assert.deepEqual(errors, []);
   console.log("Won race via touch on gold node");
 } finally {

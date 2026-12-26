@@ -95,7 +95,7 @@ try {
     await click("Meaning");
     await page.locator('.mapPlot canvas[data-count="11"]').waitFor();
     await page.getByLabel("X axis", { exact: true }).waitFor();
-    await click("Overview");
+    await click("UMAP");
     await shot("meaning");
     await page.locator(".mapDetail .row").first().click();
     const selected = await page

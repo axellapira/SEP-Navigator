@@ -28,7 +28,7 @@ try {
     });
     await title.waitFor();
     const menu = page.getByRole("navigation", { name: "Main" });
-    assert.equal(await menu.locator("button > svg").count(), 3);
+    assert.equal(await menu.locator("button > svg").count(), 2);
     assert.equal(
       await page
         .locator(

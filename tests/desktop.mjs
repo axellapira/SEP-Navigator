@@ -23,7 +23,7 @@ try {
     const base = process.env.PREVIEW || "http://127.0.0.1:4173/";
     await page.goto(base + "#atlas");
     for (let i = 1; i <= 3; i++) {
-      await button(mobile ? "Random entry" : "Surprise me").click();
+      await button("Surprise me").click();
       await page
         .locator(".tasks button")
         .nth(i - 1)
@@ -70,16 +70,16 @@ try {
     await button("Show citations").click();
     await page.getByText("9 connected entries").waitFor();
     await button("Speedrun").click();
-    for (const mode of ["Sprint", "Expert", "Blind", "Custom", "Daily"]) {
-      await button(mode).click();
-      assert.equal(await button(mode).getAttribute("aria-pressed"), "true");
-      assert.ok(await button("Start race").isEnabled());
-      assert.ok((await page.locator(".course span").count()) > 1);
-    }
+    assert.equal(await button("Blind").count(), 0);
+    await button("Shuffle").click();
+    assert.equal(await button("Custom").count(), 0);
+    assert.equal(await button("Daily").count(), 0);
     await button("Start race").click();
-    await button("Hint +15s").click();
+    await button("Hint").click();
     await page.locator(".choices .primary").first().click();
-    await page.locator(".distanceMeter .earned").first().waitFor();
+    await page.getByText("1 hop", { exact: true }).waitFor();
+    await button("Back").click();
+    await page.getByText("0 hops", { exact: true }).waitFor();
     await button("Give up").click();
     await button("Retry").waitFor();
     assert.deepEqual(errors, []);

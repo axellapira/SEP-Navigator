@@ -1261,7 +1261,7 @@
 @media (max-width: 760px) {
   .taskbar {
     left: 0;
-    bottom: env(safe-area-inset-bottom);
+    bottom: calc(62px + env(safe-area-inset-bottom));
     padding: 4px;
     gap: 2px;
   }
@@ -1273,8 +1273,8 @@
     min-width: 90px;
   }
   .sheet.readingWindow {
-    bottom: calc(46px + env(safe-area-inset-bottom));
-    height: calc(100dvh - 100px - env(safe-area-inset-bottom));
+    bottom: calc(108px + env(safe-area-inset-bottom));
+    height: calc(100dvh - 162px - env(safe-area-inset-bottom));
     padding: 0;
   }
   .readingWindow.focused {
@@ -1385,8 +1385,6 @@
     padding: 12px;
   }
 }
-.mapHeading,
-.mapHeading > div,
 .axisCaption,
 .axisContext,
 .axisField label,
@@ -1394,29 +1392,16 @@
   display: flex;
   align-items: center;
 }
-.mapHeading,
 .axisCaption,
 .axisMenu button {
   justify-content: space-between;
   gap: 8px;
 }
-.mapHeading {
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.desk .mapHeading h2 {
-  margin: 0;
-}
-.mapHeading button,
 .axisControls select,
 .axisField label {
   border: 1px solid var(--line);
   padding: 8px 12px;
   font-size: 13px;
-}
-.mapHeading button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--bg);
 }
 .axisControls {
   display: grid;
@@ -1631,15 +1616,6 @@
 .expandedMap .mapPlot canvas {
   min-height: 72dvh;
 }
-.readingMap .mapHeading button {
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.readingMap .mapHeading button:last-child {
-  margin-left: 6px;
-}
 .readingMap .axisField:nth-child(2) label {
   color: #008a80;
 }
@@ -1653,82 +1629,9 @@
   .readingMap .mapPlot canvas {
     min-height: clamp(315px, 48dvh, 530px);
   }
-  .readingMap .mapHeading button {
-    font-size: 12px;
-    padding: 6px 8px;
-  }
-  .readingMap .mapHeading > div {
-    max-width: 100%;
-  }
 }
-
 .directionEditor input[type="checkbox"] {
   width: auto;
-}
-
-.layoutBar,
-.disciplineKey {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  font-size: 13px;
-}
-.layoutBar {
-  gap: 8px 18px;
-}
-.layoutBar [role="group"] {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(100%, 340px);
-  border: 1px solid var(--line);
-}
-.layoutBar button {
-  min-height: 36px;
-  font-weight: 600;
-}
-.layoutBar button + button {
-  border-left: 1px solid var(--line);
-}
-.layoutBar button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--bg);
-}
-.disciplineKey {
-  gap: 0 18px;
-  margin: 6px 0;
-}
-.disciplineKey button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  border-bottom: 2px solid transparent;
-}
-.disciplineKey button[aria-pressed="true"],
-.disciplineKey button:hover {
-  border-color: currentColor;
-}
-.disciplineKey i {
-  width: 10px;
-  height: 10px;
-}
-@media (max-width: 700px) {
-  .disciplineKey {
-    gap: 0 12px;
-    font-size: 12px;
-  }
-  .disciplineKey button {
-    min-height: 30px;
-  }
-  .layoutBar {
-    font-size: 12px;
-  }
-  .layoutBar [role="group"] {
-    width: 100%;
-  }
-  .layoutBar span {
-    min-height: 2.7em;
-  }
 }
 .pcPanel {
   font-size: 13px;
@@ -1928,4 +1831,16 @@
 }
 .mapBody[hidden] {
   display: none;
+}
+
+.desk header .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  white-space: nowrap;
+}
+.desk header .atlasMark {
+  width: 1.42em;
+  height: 1.58em;
+  color: var(--accent);
 }

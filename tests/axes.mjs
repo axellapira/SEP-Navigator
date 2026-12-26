@@ -146,7 +146,7 @@ try {
     assert.equal(await label("Z axis").inputValue(), "Test direction");
     await output.waitFor();
     assert.match(await output.innerText(), /Test direction -0/i);
-    await click("Overview");
+    await click("UMAP");
     assert.equal(await output.count(), 0);
     await choose("Compare with", "Justice");
     assert.match(await page.locator(".pairScore output").innerText(), /1.0000/);

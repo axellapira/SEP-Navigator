@@ -388,15 +388,6 @@
 .finishSpread .pageLink:hover {
   color: #fff9ef;
 }
-.flagPrint {
-  width: 115%;
-  color: #ee5851;
-  transform: rotate(-10deg);
-  transition: transform 0.55s;
-}
-.finishSpread:has(.pageLink:hover) .flagPrint {
-  transform: rotate(-6deg) translateY(-10px);
-}
 @media (max-width: 960px) {
   .cover .enter {
     font-size: 14px;
@@ -432,14 +423,9 @@
     font-size: clamp(42px, 12vw, 64px);
     margin-bottom: 22px;
   }
-  .flagPrint {
-    width: 105%;
-    margin-top: 6px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover .flagPrint {
-    transition: none;
+  .finishSpread .racePrint {
+    width: 108%;
+    margin: 10px 0 4px;
   }
 }
 .finishSpread p {

@@ -69,7 +69,7 @@ try {
       "true",
     );
     await button("Compare axes").click();
-    await button("Overview").click();
+    await button("UMAP").click();
     assert.equal(await button("UMAP").getAttribute("aria-pressed"), "true");
     assert.deepEqual(errors, []);
     console.log(width, "layouts passed");

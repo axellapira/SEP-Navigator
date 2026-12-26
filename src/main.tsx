@@ -1,5 +1,5 @@
 import { neighbourCounts } from "./graph.mjs";
-import { pages, icons } from "./navigation";
+import { pages, icons, pageHashes } from "./navigation";
 import { createRoot } from "react-dom/client";
 import {
   lazy,
@@ -17,7 +17,6 @@ import {
   Search,
   Moon,
   Sun,
-  Shuffle,
   CircleHelp,
   X,
   ArrowUpRight,
@@ -49,9 +48,18 @@ import "./style.css";
 import "./desk.css";
 const Taxonomy = lazy(() => import("./Taxonomy")),
   Article = lazy(() => import("./Article")),
+  MiddleGround = lazy(() => import("./MiddleGround")),
   Game = lazy(() => import("./Game"));
 const AtlasViews = lazy(() => import("./AtlasStudy"));
-const Landing = lazy(() => import("./Landing"));
+const loadLanding = () => import("./Landing");
+const Landing = lazy(loadLanding);
+function dismissOpening() {
+  const opening = document.getElementById("opening");
+  if (!opening) return;
+  opening.classList.add("done");
+  opening.setAttribute("aria-hidden", "true");
+  window.setTimeout(() => opening.remove(), 250);
+}
 function Backup() {
   const p = useStore((s) => s.p);
   return (
@@ -370,9 +378,10 @@ function route() {
   if (["#library", "#discover"].includes(location.hash))
     history.replaceState(null, "", "#atlas");
   if (new URLSearchParams(location.search).has("race")) return 1;
-  return pages.findIndex((s) => s.toLowerCase() === location.hash.slice(1));
+  return pageHashes.indexOf(location.hash);
 }
 function App() {
+  useLayoutEffect(dismissOpening, []);
   const [page, go] = useState(route);
   const [modal, open] = useState(""),
     desk = useStore((s) => s.desk);
@@ -394,6 +403,11 @@ function App() {
   }, []);
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = p.theme;
+    try {
+      localStorage.setItem("sep-theme", p.theme);
+    } catch {
+      /* Storage is optional. */
+    }
     (dark ? colors : ink).forEach((c, i) =>
       document.documentElement.style.setProperty("--c" + i, c),
     );
@@ -404,7 +418,7 @@ function App() {
       window.history.pushState(
         i === 0 ? snapshot({ ...useStore.getState(), selected: null }) : null,
         "",
-        location.pathname + (i >= 0 ? "#" + pages[i].toLowerCase() : ""),
+        location.pathname + (i >= 0 ? pageHashes[i] : ""),
       );
     go(i);
     set({ selected: null });
@@ -471,13 +485,33 @@ function App() {
   return (
     <div className={page === -1 ? "home" : "app desk"}>
       {page === -1 ? (
-        <Suspense fallback={<div className="loading">SEP Navigator</div>}>
+        <Suspense fallback={null}>
           <Landing navigate={navigate} search={() => open("search")} />
         </Suspense>
       ) : (
         <>
           <header>
             <button className="logo" onClick={() => navigate(-1)}>
+              <svg
+                className="atlasMark"
+                aria-hidden="true"
+                viewBox="0 0 36 40"
+                fill="currentColor"
+              >
+                <g fill="none" stroke="currentColor" strokeWidth="1.9">
+                  <circle cx="18" cy="11" r="10" />
+                  <ellipse
+                    cx="18"
+                    cy="11"
+                    rx="4.5"
+                    ry="10"
+                    transform="rotate(25 18 11)"
+                  />
+                  <path d="M9 7l18 8" />
+                </g>
+                <circle cx="18" cy="25" r="3.2" />
+                <path d="M4 12q4 13 14 17 10-4 14-17h-3Q26 22 22 24l-4 5-4-5Q10 22 7 12ZM13 26h10l-2 8 8 3v2H7v-2l8-3Z" />
+              </svg>
               SEP Navigator
             </button>
             <button
@@ -490,13 +524,6 @@ function App() {
               <kbd>⌘ K</kbd>
             </button>
             <div className="tools">
-              <button
-                title="Random entry"
-                aria-label="Random entry"
-                onClick={surprise}
-              >
-                <Shuffle />
-              </button>
               <button
                 aria-label="Switch theme"
                 title="Switch theme"
@@ -587,6 +614,10 @@ function App() {
                 </button>
               );
             })}
+            <button onClick={surprise}>
+              <Dices />
+              Surprise me
+            </button>
             {!!desk.length && (
               <button onClick={toggleDesk}>
                 <BookOpen />
@@ -605,9 +636,17 @@ function App() {
               </AtlasViews>
             </div>
           )}
+          {(page === 2 || page === 3) && (
+            <div key={page} className="surface">
+              <MiddleGround
+                blended={page === 3}
+                switchMode={() => navigate(page === 3 ? 2 : 3)}
+              />
+            </div>
+          )}
           {played && (
             <div className="surface" hidden={page !== 1}>
-              <Game />
+              <Game middleGround={() => navigate(2)} />
             </div>
           )}
         </Suspense>
@@ -680,20 +719,21 @@ function App() {
   );
 }
 const root = createRoot(document.getElementById("root")!);
-root.render(
-  <p style={{ color: "#8c1515", padding: 30 }}>Opening the atlas…</p>,
-);
-fetch("./atlas.json")
-  .then((r) => r.json())
-  .then(async (d) => {
-    load(d);
-    await restore();
-    root.render(<App />);
-  })
-  .catch(() =>
+// Start loading the cover and the data together. Never hold the page for the animation.
+const archive = fetch("./atlas.json").then(async (response) => {
+  if (!response.ok) throw Error("Archive unavailable");
+  load(await response.json());
+  await restore();
+});
+Promise.all([archive, route() === -1 ? loadLanding() : null])
+  .then(() => root.render(<App />))
+  .catch(() => {
+    dismissOpening();
     root.render(
-      <button onClick={() => location.reload()}>
-        Atlas unavailable. Retry
-      </button>,
-    ),
-  );
+      <div className="loading">
+        <button onClick={() => location.reload()}>
+          Atlas unavailable. Retry
+        </button>
+      </div>,
+    );
+  });

@@ -24,6 +24,19 @@ try {
         .locator("." + name)
         .screenshot({ path: "/tmp/" + name + width + ".png" });
     }
+    const map = page.locator(".ideaPrint");
+    await map.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    const snapshot = () => map.evaluate((c) => c.toDataURL());
+    const first = await snapshot();
+    await page.waitForTimeout(260);
+    assert.ok(first !== (await snapshot()), "Map should rotate");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForTimeout(200);
+    const still = await snapshot();
+    await page.waitForTimeout(300);
+    assert.ok(still === (await snapshot()), "Respect reduced motion");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     assert.ok(
       await page
         .locator(".cover")
@@ -31,7 +44,7 @@ try {
     );
     await page.locator(".finishSpread").scrollIntoViewIfNeeded();
     const before = await page.locator(".cover").evaluate((el) => el.scrollTop);
-    await click("Choose a race");
+    await click("Open Speedrun");
     await page.locator(".raceSetup").waitFor();
     await page.goBack();
     await page.locator(".finishSpread").waitFor();
@@ -48,17 +61,35 @@ try {
     const editions = page.getByRole("group", { name: "Illustrated editions" });
     await editions.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1250);
-    const truth = editions.getByRole("button", { name: "Truth", exact: true });
-    if (width < 760) await truth.tap();
-    else await truth.press("Enter");
+    const time = editions.getByRole("button", { name: "Time", exact: true });
+    if (width < 760) await time.tap();
+    else await time.press("Enter");
     await page
       .locator(".focusName")
-      .getByText("Truth", { exact: true })
+      .getByText("Time", { exact: true })
       .waitFor();
     await page.goBack();
     await rows.first().waitFor();
     const names = new Set();
     for (let i = 0; i < 12; i++) {
+      const expected = [
+        "Time",
+        "Love",
+        "Machine",
+        "Identity",
+        "Justice",
+        "Beauty",
+        "Free Will",
+        "Democracy",
+        "Death",
+        "Friendship",
+        "Privacy",
+        "Meaning",
+      ];
+      assert.equal(
+        await editions.getByRole("button").nth(2).getAttribute("aria-label"),
+        expected[i],
+      );
       for (const label of await rows.allInnerTexts()) names.add(label);
       await page.getByRole("button", { name: "Next question" }).click();
     }

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The cover opens at the site root. Use #atlas or #speedrun to go straight to a tool. Click SEP Navigator in the app header to return home. The cover uses React Bits Pro Depth Image, Staggered Text and 3D Letter Swap. The reader can move the light with the pointer, touch or arrow keys. Low-core devices and data saver use the still render. Conway’s Game of Life runs at a low tick rate while the cover is visible and starts paused under reduced motion. The live grid clips the sculpture at the hair and shoulder. Focusing or hovering over Open the atlas seeds a glider while the simulation is playing. On pointer exit the navigation buttons run nine local Life generations, then clear. Pause and reduced motion disable the effect. Scroll down to fan through the five illustrated covers. Turn through twelve philosophical puzzles. Select the article title beneath a puzzle or a book cover to explore its citation network.
+The cover opens at the site root. Use #atlas, #speedrun or #middle-ground to go straight to a tool. Click SEP Navigator in the app header to return home. The cover uses React Bits Pro Depth Image, Staggered Text and 3D Letter Swap. The reader can move the light with the pointer, touch or arrow keys. Low-core devices and data saver use the still render. Conway’s Game of Life runs at a low tick rate while the cover is visible and starts paused under reduced motion. The live grid clips the sculpture at the hair and shoulder. Focusing or hovering over Open the atlas seeds a glider while the simulation is playing. On pointer exit the navigation buttons run nine local Life generations, then clear. Pause and reduced motion disable the effect. Each of twelve philosophical puzzles brings its illustrated cover to the centre of a five-book fan. The map preview rotates the Atlas UMAP points while visible and stays still with reduced motion. Select the article title beneath a puzzle or a book cover to explore its citation network.
 
 The cover renders a fixed philosopher relief from generated depth and direction maps, with a white material lit by the pointer. Fixed procedural grain perturbs the surface normals and a halftone screen adds print texture. The previous cover used [Plato, Capitoline Museums MC1377](https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png), photograph © Marie-Lan Nguyen / Wikimedia Commons, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/). The photo is encoded as WebP and rendered with an ink screen and a broken edge. The depth and surface normal maps are generated estimates derived from the photo. They control shadowing and directional lighting respectively.
 
@@ -29,7 +29,7 @@ Run `npm run build` and publish **dist/** to a static host, including for subdir
 
 Canvas batches strokes and caches the atlas during movement. Detail redraws after 150 ms of inactivity. Resolution is capped at 2x and 3.2 million pixels per layer. The renderer schedules frames on demand. On smaller viewports, labels are thinned and the atlas stacks the panes vertically. Pathfinding and races treat citations as bidirectional. The article inspector and MCP citation tool retain direction.
 
-IndexedDB holds bookmarks, notes, visits, scores, theme and collections. Local storage is the fallback. Classic saves and visits are copied on first use on the same origin. The two versions don't sync afterwards. Old visits have no timestamps and aren't assigned fictional activity dates. Use Export and Import under About and help to move between devices or origins. Daily challenges and activity days follow UTC. Challenge URLs encode the endpoints and filters. Scores are casual and self-reported.
+IndexedDB holds bookmarks, notes, visits, scores, theme and collections. Local storage is the fallback. Classic saves and visits are copied on first use on the same origin. The two versions don't sync afterwards. Old visits have no timestamps and aren't assigned fictional activity dates. Use Export and Import under About and help to move between devices or origins. Activity days follow UTC. Challenge URLs encode the endpoints and filters. Scores are casual and self-reported.
 
 ## Local student MCP server
 
@@ -56,7 +56,7 @@ Run `node tests/maps.mjs` against the local preview to exercise the outside-only
 
 The Atlas uses 1,746 article vectors from OpenAI’s `text-embedding-3-large`. The offline importer split the corpus into 30,816 passages and averaged their embeddings by token count. Each article vector has 3,072 dimensions. Similarity can indicate a common subject even when the authors disagree.
 
-- **Overview** starts in UMAP and switches between UMAP, t-SNE and PCA. All three use the same normalized article vectors. Select a discipline in the legend to highlight its articles across layouts. Select it again to clear. Drag or press the arrow keys to rotate. Orbit starts a slow automatic rotation. Home resets the camera. The comparison score and rank use the original vectors.
+- **Meaning** opens in UMAP. Choose UMAP, t-SNE or PCA in the toolbar to switch projections or return from Compare axes. All three use the same normalized article vectors. Select a discipline in the legend to highlight its articles across layouts. Select it again to clear. Drag or press the arrow keys to rotate. Orbit starts a slow automatic rotation. Home resets the camera. The comparison score and rank use the original vectors.
 - **Compare axes** searches 100,000 vocabulary entries. Pick a word or phrase in X, Y or Z to rank the visible articles by cosine similarity to that standalone term. Choose All three for the harmonic mean of positive similarities. An Article result with the same name uses the full article vector. A topic uses its normalized centroid. Nearby citations optionally expands a reference for two hops with 60% of each hop's weight passed to neighbours. Percentile ranks spread crowded scores out and preserve ties. Disable the option to see the linear cosine scale. For a custom axis paste 3,072 numbers or combine article vectors by URL slug with signed weights, for example `{"love":1,"justice":-1}`. The legacy editor still accepts title and link features.
 
 **In Atlas** goes to the citation network and radial tree.
@@ -94,4 +94,21 @@ The navigation dock adapts React Bits Dock. The Storybook bookshelf adapts licen
 
 ## Speedrun
 
-The preview shows the shortest number of hops. The live meter fills as the remaining distance drops. Select a labelled neighbour on the live citation map or choose the same entry in the searchable list. The double ring marks the current entry. The target gets a gold ring when it becomes reachable in one hop. Each hop starts a fresh neighbourhood simulation. Filtering the list, previewing a link and requesting a hint leave the active simulation intact. Scores include time and hop penalties. The three-star rating measures route length only.
+Speedrun opens with a random pair of articles. Start the race or shuffle to get another pair. Exclude disciplines to restrict intermediate articles. Shared links preserve these exclusions. Reach the target in as few hops as possible by following citations in either direction. Select a neighbour on the map or in the searchable list. A gold ring marks the target when it’s one hop away. The route preview shows the minimum number of hops. During play, the trail shows recent articles and the meter tracks how much closer you are to the target.
+
+Back undoes a hop while the clock keeps running. Hint highlights a shortest next step. Finish to compare your route with a shortest path, or give up to reveal one. The fastest time on a shortest route without hints is saved locally for each challenge.
+
+
+## Middle Ground
+
+At #middle-ground, choose which of four articles sits closest to the midpoint of two clues. Each UTC day has five shared rounds. The browser saves daily progress locally. Extra practice uses earlier sets and leaves the daily score intact. Sharing copies the date, score, a spoiler-free result grid and a link to the current daily game.
+
+The generator normalizes the 3,072-dimensional article vectors, takes the midpoint of each clue pair, then ranks all other articles by cosine similarity to it. This gives the same winner as minimum Euclidean distance to that midpoint for unit-length candidate vectors. The displayed scores are rounded to three decimals. The 3D projection is not used.
+
+The 2,000 rounds repeat after 400 days. The first five reproduce the original preview. Run `python3 scripts/middle_ground.py` with NumPy after changing the embeddings or article order, once `npm run prepare:data` has built the archive. Commit the regenerated `src/middle-ground.json`. Only precomputed choices and scores are loaded by the game.
+
+### Blend · 3D
+
+Open `#middle-ground-blend` or switch scoring on the game page. This experimental mode reuses the same four choices and keeps a separate daily score. The winner is the highest scoring **offered** answer. A choice gets 70% of its stored semantic score, 20% of its map proximity and 0.05 per clue connected by a citation in either direction. For half the 3D clue separation R and distance D to the UMAP midpoint, map proximity is R/(R+D), or 1 at the centre. Camera rotation never affects the result. Totals are rounded to three places. A tie for first earns a full point and a gap of at most 0.050 earns half.
+
+The reveal uses the same UMAP coordinates as Atlas. The solid line joins the clues and the dashed lines run from their midpoint to the winner and your pick. Drag or press the arrow keys to rotate. Home resets the view. Reduced motion skips the camera animation.

@@ -2,8 +2,6 @@ import { useState, useMemo } from "react";
 import { hierarchy, pack } from "d3-hierarchy";
 import {
   ArrowLeft,
-  Orbit,
-  Network,
   Waypoints,
   CircleDot,
   ChartPie,
@@ -641,20 +639,14 @@ export default function AtlasViews({
           aria-pressed={!connections}
           onClick={() => switchView("meaning")}
         >
-          <Orbit />
-          <span>
-            Meaning<small>3D map of ideas</small>
-          </span>
+          Meaning
         </button>
         <button
           aria-label="Connections"
           aria-pressed={connections}
           onClick={() => switchView("citations")}
         >
-          <Network />
-          <span>
-            Connections<small>Topics and citations</small>
-          </span>
+          Connections
         </button>
       </div>
       {connections && children}
