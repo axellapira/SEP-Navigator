@@ -378,6 +378,7 @@ function route() {
   if (["#library", "#discover"].includes(location.hash))
     history.replaceState(null, "", "#atlas");
   if (new URLSearchParams(location.search).has("race")) return 1;
+  if (["#middle-ground-blend", "#middle-ground-meaning"].includes(location.hash)) return 2;
   return pageHashes.indexOf(location.hash);
 }
 function App() {
@@ -636,12 +637,9 @@ function App() {
               </AtlasViews>
             </div>
           )}
-          {(page === 2 || page === 3) && (
-            <div key={page} className="surface">
-              <MiddleGround
-                blended={page === 3}
-                switchMode={() => navigate(page === 3 ? 2 : 3)}
-              />
+          {page === 2 && (
+            <div className="surface">
+              <MiddleGround />
             </div>
           )}
           {played && (

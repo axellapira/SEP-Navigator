@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { layouts } from "../scripts/projection.json";
 import { scoreBridge } from "./bridge-score.mjs";
 import BridgeMap from "./BridgeMap";
-import { data, g, day, useStore, visit } from "./store";
+import { data, day, useStore, visit } from "./store";
 import { Button } from "./ui";
-import bank from "./middle-ground.json";
+import mapBank from "./map-rounds.json";
 import "./middle-ground.css";
 
 type Choice = [article: number, score: number, left: number, right: number];
 type Round = [left: number, right: number, choices: Choice[]];
-const sets = bank as Round[];
+const mapSets = mapBank as [Round, string][];
+
 const count = 5;
-const total = sets.length / count;
 const epoch = Date.UTC(2026, 11, 26) / 86400000;
 
 const title = (i: number) => data.nodes[i].name;
@@ -34,7 +34,7 @@ function restore(
       (progress.round === progress.answers.length ||
         progress.round === progress.answers.length - 1) &&
       progress.answers.every(
-        (x: number) => Number.isInteger(x) && x >= 0 && x < 4,
+        (x: number) => Number.isInteger(x) && x >= -1 && x < 4,
       )
     )
       return progress;
@@ -44,45 +44,111 @@ function restore(
   return { answers: [], round: 0 };
 }
 
-type Result = ReturnType<typeof scoreBridge>[number];
-function explanation(results: Result[], answer: number) {
-  const pick = results[answer];
-  const sorted = [...results].sort((a, b) => b.score - a.score);
-  const best = pick.points === 1 ? pick : sorted[0];
-  const other = pick === best ? sorted.find((r) => r !== best)! : pick;
-  const lead = (best.score - other.score).toFixed(3);
-  if (best.score === other.score)
-    return `${title(best.id)} and ${title(other.id)} tied after rounding. Both earn a full point.`;
-  const factors = [
-    { name: "meaning", gain: 0.7 * (best.meaning - other.meaning) },
-    { name: "map proximity", gain: 0.2 * (best.map - other.map) },
-    { name: "citation links", gain: 0.05 * (best.links - other.links) },
-  ].sort((a, b) => b.gain - a.gain);
-  const gap =
-    pick === best
-      ? `You beat ${title(other.id)} by ${lead}.`
-      : `Your pick was ${lead} behind.`;
+const duration = 30_000;
+const storageKey = "sep:middle-ground:map:2";
+const timerKey = "sep:middle-ground:timed";
+const total = mapSets.length / count;
+
+function QuestionTimer({
+  paused,
+  onExpire,
+  clockKey,
+}: {
+  paused: boolean;
+  onExpire: () => void;
+  clockKey: string;
+}) {
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(timerKey) !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const [seconds, setSeconds] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        sessionStorage.getItem(storageKey + ":clock") || "null",
+      );
+      if (saved?.key === clockKey && saved.ms >= 0 && saved.ms <= duration)
+        return Math.ceil(saved.ms / 1000);
+    } catch {
+      /* Storage is optional. */
+    }
+    return duration / 1000;
+  });
+  const remaining = useRef(seconds * 1000);
+  const expire = useEffectEvent(onExpire);
+  useEffect(() => {
+    if (!enabled || paused) return;
+    let deadline: number | null = null;
+    let tickId: number;
+    function tick() {
+      if (deadline === null) return;
+      const ms = Math.max(0, deadline - performance.now());
+      setSeconds(Math.ceil(ms / 1000));
+      if (ms === 0) {
+        expire();
+        return;
+      }
+      tickId = window.setTimeout(tick, ms % 1000 || 1000);
+    }
+    function stop() {
+      clearTimeout(tickId);
+      if (deadline === null) return;
+      remaining.current = Math.max(0, deadline - performance.now());
+      deadline = null;
+      try {
+        sessionStorage.setItem(
+          storageKey + ":clock",
+          JSON.stringify({ key: clockKey, ms: remaining.current }),
+        );
+      } catch {
+        /* Storage is optional. */
+      }
+    }
+    function resume() {
+      if (document.hidden) return stop();
+      if (deadline !== null) return;
+      deadline = performance.now() + remaining.current;
+      tick();
+    }
+    resume();
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("pageshow", resume);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("pageshow", resume);
+    };
+  }, [enabled, paused, clockKey]);
   return (
-    gap +
-    " " +
-    title(best.id) +
-    " gained the most from " +
-    factors[0].name +
-    "." +
-    (pick.points === 0.5 ? " Within 0.050 earns half a point." : "")
+    <button
+      className="mgTimer"
+      aria-label="30-second timer"
+      aria-pressed={enabled}
+      title={enabled ? "Turn off timer" : "Turn on timer"}
+      onClick={() => {
+        setEnabled(!enabled);
+        try {
+          localStorage.setItem(timerKey, enabled ? "off" : "on");
+        } catch {
+          /* Storage is optional. */
+        }
+      }}
+    >
+      {enabled ? (
+        <span role="timer">0:{String(seconds).padStart(2, "0")}</span>
+      ) : (
+        "Untimed"
+      )}
+    </button>
   );
 }
 
-export default function MiddleGround({
-  blended,
-  switchMode,
-}: {
-  blended: boolean;
-  switchMode: () => void;
-}) {
-  const storageKey = blended
-    ? "sep:middle-ground:blend:1"
-    : "sep:middle-ground:1";
+export default function MiddleGround() {
   const [date] = useState(day);
   const first = (((date - epoch) % total) + total) % total;
   const [setIndex, selectSet] = useState(first);
@@ -95,31 +161,21 @@ export default function MiddleGround({
   const daily = setIndex === first;
   const dateLabel = new Date(date * 86400000).toISOString().slice(0, 10);
   const start = setIndex * count;
-  const puzzle = sets[start + round];
+  const [puzzle, explanation] = mapSets[start + round];
   const [a, b, options] = puzzle;
-  function scores(r: Round) {
-    if (blended) return scoreBridge(r, layouts.UMAP, g.adj);
-    const best = Math.max(...r[2].map((c) => c[1]));
-    return r[2].map(([id, score]) => ({
-      id,
-      score,
-      meaning: score,
-      points: score === best ? 1 : 0,
-      map: 0,
-      links: 0,
-    }));
-  }
-  const results = scores(puzzle);
+  const results = scoreBridge(puzzle, layouts.UMAP);
   const answer = answers[round];
+  const revealed = answer !== undefined;
+  const timedOut = answer === -1;
   const selected = options[answer];
-  const credit = results[answer]?.points;
+  const credit = results[answer]?.points ?? 0;
   const correct = credit === 1;
-  const closest = correct
-    ? selected
-    : options[results.findIndex((r) => r.points === 1)];
-  const complete = !!selected && round === count - 1;
-  const hits = answers.map(
-    (choice, i) => scores(sets[start + i])[choice].points,
+  const winner = results.find((r) => r.points === 1)!;
+  const complete = revealed && round === count - 1;
+  const hits = answers.map((choice, i) =>
+    choice === -1
+      ? 0
+      : scoreBridge(mapSets[start + i][0], layouts.UMAP)[choice].points,
   );
   const points = hits.reduce((sum, p) => sum + p, 0);
 
@@ -134,16 +190,16 @@ export default function MiddleGround({
     }
   }
   function choose(i: number) {
-    if (selected) return;
+    if (revealed) return;
     save(round, [...answers, i]);
     requestAnimationFrame(() =>
       question.current?.parentElement
-        ?.querySelector(blended ? ".mgPrompt" : ".mgActions")
-        ?.scrollIntoView({ block: blended ? "start" : "nearest" }),
+        ?.querySelector(".mgPrompt")
+        ?.scrollIntoView({ block: "start" }),
     );
   }
   useEffect(() => {
-    if (selected || activeReader) return;
+    if (revealed || activeReader) return;
     function key(e: KeyboardEvent) {
       if (
         e.repeat ||
@@ -161,7 +217,7 @@ export default function MiddleGround({
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [selected, activeReader, answers, round]);
+  }, [revealed, activeReader, answers, round]);
 
   function next() {
     if (complete) {
@@ -176,15 +232,13 @@ export default function MiddleGround({
   }
   async function share() {
     const text = [
-      (blended ? "Middle Ground · Blend · " : "Middle Ground · ") + dateLabel,
+      "Middle Ground · 3D · " + dateLabel,
       points +
         "/5  " +
         hits
           .map((hit) => (hit === 1 ? "■" : hit === 0.5 ? "◩" : "□"))
           .join(" "),
-      location.origin +
-        location.pathname +
-        (blended ? "#middle-ground-blend" : "#middle-ground"),
+      location.origin + location.pathname + "#middle-ground",
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
@@ -199,20 +253,20 @@ export default function MiddleGround({
         <h1>Middle Ground</h1>
         <span>{daily ? dateLabel : "Practice"}</span>
       </div>
-      <div className="mgModes" role="group" aria-label="Scoring">
-        <button aria-pressed={!blended} onClick={() => blended && switchMode()}>
-          Meaning
-        </button>
-        <button aria-pressed={blended} onClick={() => !blended && switchMode()}>
-          Blend · 3D
-        </button>
-      </div>
       <div className="mgStatus">
         <span>
           Round {round + 1} of {count}
         </span>
+        {!revealed && (
+          <QuestionTimer
+            key={start + round}
+            clockKey={date + ":" + (start + round)}
+            paused={activeReader}
+            onExpire={() => choose(-1)}
+          />
+        )}
         <span>
-          {points} {blended ? (points === 1 ? "point" : "points") : "correct"}
+          {points} {points === 1 ? "point" : "points"}
         </span>
       </div>
       <h2 ref={question} tabIndex={-1}>
@@ -221,42 +275,34 @@ export default function MiddleGround({
         <span>{title(b)}</span>
       </h2>
       <div role="status" aria-atomic="true" className="mgPrompt">
-        {selected ? (
+        {revealed ? (
           <>
             <strong
               className={
                 correct ? "mgSuccess" : credit ? "mgPartial" : "mgMiss"
               }
             >
-              {correct ? "Correct! +1" : credit ? "Close! +½" : "Not quite."}
+              {timedOut
+                ? "Time’s up."
+                : correct
+                  ? "Correct! +1"
+                  : credit
+                    ? "Close! +½"
+                    : "Not quite."}
             </strong>
-            <span>
-              {title(closest[0])}{" "}
-              {blended
-                ? results.filter((r) => r.points === 1).length > 1
-                  ? "ties for the highest score."
-                  : "has the highest combined score."
-                : "is closest to the midpoint."}
-            </span>
-          </>
-        ) : blended ? (
-          <>
-            Which article connects these two best?
-            <span className="mgRule">
-              70% meaning · 20% map proximity · 10% citations
-            </span>
+            <span>{title(winner.id)} is nearest to the centre in 3D.</span>
           </>
         ) : (
-          "Which article is closest in meaning to the midpoint between these two?"
+          "Which article sits closest to the midpoint on the 3D map?"
         )}
       </div>
-      {selected && blended && (
+      {revealed && (
         <BridgeMap
           key={start + round}
           left={a}
           right={b}
-          winner={closest[0]}
-          pick={selected[0]}
+          winner={winner.id}
+          pick={selected?.[0]}
           coords={layouts.UMAP}
         />
       )}
@@ -270,7 +316,7 @@ export default function MiddleGround({
               <span>{title(id)}</span>
             </>
           );
-          return selected ? (
+          return revealed ? (
             <div
               key={id}
               className={
@@ -292,15 +338,13 @@ export default function MiddleGround({
                     {right
                       ? choice === selected
                         ? "Correct"
-                        : blended
-                          ? "Best"
-                          : "Closest"
+                        : "Closest"
                       : credit
                         ? "Your pick +½"
                         : "Your pick"}
                   </span>
                 )}
-                {score.toFixed(3)}
+                {(score * 100).toFixed(1)}%
               </small>
             </div>
           ) : (
@@ -310,32 +354,19 @@ export default function MiddleGround({
           );
         })}
       </div>
-      {selected ? (
+      {revealed ? (
         <div className="mgReveal">
           <div>
             <p>
-              {blended ? (
-                explanation(results, answer)
-              ) : correct ? (
+              {explanation}{" "}
+              {selected && !correct && (
                 <>
-                  Your pick scored {closest[1].toFixed(3)} against the midpoint,
-                  the highest of all{" "}
-                  {(data.nodes.length - 2).toLocaleString("en-US")} candidates.
-                </>
-              ) : selected[2] > closest[2] || selected[3] > closest[3] ? (
-                <>
-                  Your pick was closer to{" "}
-                  {title(selected[2] > closest[2] ? a : b)}, but{" "}
-                  {title(closest[0])} had a bigger lead on{" "}
-                  {title(selected[2] > closest[2] ? b : a)}.
-                </>
-              ) : (
-                <>
-                  {title(closest[0])} matched {title(a)} and {title(b)} at least
-                  as closely as your pick, winning by{" "}
-                  {(closest[1] - selected[1]).toFixed(3)} overall.
+                  Your pick was {(results[answer].score * 100).toFixed(1)}% from
+                  the centre.{" "}
                 </>
               )}
+              {title(winner.id)} was {(winner.score * 100).toFixed(1)}% away.
+              Each clue is 100% away.
             </p>
             {complete && (
               <strong>
@@ -352,104 +383,54 @@ export default function MiddleGround({
                 {copied ? "Copied" : "Share score"}
               </Button>
             )}
-            <Button variant="ghost" onClick={() => visit(closest[0])}>
+            <Button variant="ghost" onClick={() => visit(winner.id)}>
               Read article
             </Button>
           </div>
         </div>
       ) : (
         <small className="mgHint">
-          Choose an answer or press A, B, C or D.
+          Choose an answer or press A, B, C or D. Tap the timer to switch it on
+          or off.
         </small>
       )}
       <details>
-        <summary>
-          {blended
-            ? "How is the blend scored?"
-            : "How is the midpoint calculated?"}
-        </summary>
-        {blended && (
-          <>
-            {selected && (
-              <table>
-                <caption>Scores for the four choices</caption>
-                <thead>
-                  <tr>
-                    <th>Article</th>
-                    <th>Meaning</th>
-                    <th>Map</th>
-                    <th>Links</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.map((r) => (
-                    <tr key={r.id}>
-                      <th scope="row">{title(r.id)}</th>
-                      <td>{r.meaning.toFixed(3)}</td>
-                      <td>{r.map.toFixed(3)}</td>
-                      <td>{r.links}/2</td>
-                      <td>{r.score.toFixed(3)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <p>
-              Meaning uses the original 3,072-dimensional midpoint score. Map
-              proximity uses the distance to the midpoint in the Atlas UMAP
-              layout. We divide half the distance between clues by that same
-              length plus the distance from the answer to the centre. The centre
-              scores 1 and either clue scores 0.5. Each clue connected by a
-              citation in either direction adds 0.05 to the total.
-            </p>
-            <p>
-              The best of the four choices earns one point. Scores are rounded
-              to three decimals. Ties earn full credit and answers within 0.050
-              of the top score earn half a point. Blend and Meaning save
-              separate scores.
-            </p>
-          </>
-        )}
-
-        {!blended && selected && (
+        <summary>How do the distances work?</summary>
+        <p>
+          The circle marks the halfway point. We measure straight-line distance
+          in three dimensions. The centre is 0% and each clue is 100%. Rotating
+          the view changes what you see, but the distances stay the same.
+        </p>
+        <p>
+          We check all {(data.nodes.length - 2).toLocaleString("en-US")} other
+          articles and keep a puzzle only when the closest one also relates to
+          both clues in the full text embeddings. Nearest earns one point.
+          Within 25 percentage points of it earns half.
+        </p>
+        {revealed && (
           <table>
-            <caption>Similarity to each clue and to their midpoint</caption>
+            <caption>
+              Distance from the centre and similarity to each clue
+            </caption>
             <thead>
               <tr>
                 <th>Article</th>
+                <th>Distance</th>
                 <th>{title(a)}</th>
                 <th>{title(b)}</th>
-                <th>Midpoint</th>
               </tr>
             </thead>
             <tbody>
-              {options.map(([id, score, left, right]) => (
+              {options.map(([id, , l, r], i) => (
                 <tr key={id}>
                   <th scope="row">{title(id)}</th>
-                  <td>{left.toFixed(3)}</td>
-                  <td>{right.toFixed(3)}</td>
-                  <td>{score.toFixed(3)}</td>
+                  <td>{(results[i].score * 100).toFixed(1)}%</td>
+                  <td>{l.toFixed(3)}</td>
+                  <td>{r.toFixed(3)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-        {!blended && (
-          <>
-            <p>
-              We take the two articles’ full-text embeddings, scale each to unit
-              length and average them. We then compare every other article to
-              that midpoint using cosine similarity across all 3,072 dimensions.
-              The highest score wins.
-            </p>
-            <p>
-              For a given pair, this produces the same ranking as averaging the
-              two clue similarities. A strong match to one clue can offset a
-              weaker match to the other. The scores reflect the model’s reading
-              of the articles.
-            </p>
-          </>
         )}
       </details>
     </main>

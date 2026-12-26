@@ -241,28 +241,19 @@
     padding: 8px 10px;
   }
 }
-.mgModes {
-  display: flex;
-  gap: 22px;
-}
-.mgModes button {
-  font-weight: 600;
-  color: var(--dim);
-  padding: 12px 0;
-}
-.middleGround .mgModes button[aria-pressed="true"] {
-  color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
+.middleGround .mgTimer {
   background: transparent;
-}
-.mgModes + .mgStatus {
-  margin-top: 16px;
-}
-.mgRule {
-  display: block;
-  margin-top: 5px;
+  border-radius: 0;
+  font: inherit;
+  letter-spacing: inherit;
   color: var(--dim);
-  font-size: 14px;
+  padding: 8px 5px;
+  margin: -8px 0;
+  border-bottom: 1px dotted currentColor;
+}
+.middleGround .mgTimer[aria-pressed="true"] {
+  color: var(--accent);
+  background: transparent;
 }
 .mgPrompt {
   scroll-margin-top: 12px;

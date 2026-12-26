@@ -103,12 +103,12 @@ Back undoes a hop while the clock keeps running. Hint highlights a shortest next
 
 At #middle-ground, choose which of four articles sits closest to the midpoint of two clues. Each UTC day has five shared rounds. The browser saves daily progress locally. Extra practice uses earlier sets and leaves the daily score intact. Sharing copies the date, score, a spoiler-free result grid and a link to the current daily game.
 
-The generator normalizes the 3,072-dimensional article vectors, takes the midpoint of each clue pair, then ranks all other articles by cosine similarity to it. This gives the same winner as minimum Euclidean distance to that midpoint for unit-length candidate vectors. The displayed scores are rounded to three decimals. The 3D projection is not used.
+### 3D midpoint
 
-The 2,000 rounds repeat after 400 days. The first five reproduce the original preview. Run `python3 scripts/middle_ground.py` with NumPy after changing the embeddings or article order, once `npm run prepare:data` has built the archive. Commit the regenerated `src/middle-ground.json`. Only precomputed choices and scores are loaded by the game.
+The game uses 50 reviewed pairs in ten sets. Each set alternates two close pairs (below the 14th percentile of all Atlas distances) with two medium pairs, then ends with a pair beyond the median distance. The three wider pairs must also fall outside the top 10% by full-text similarity. Old links to `#middle-ground-blend` and `#middle-ground-meaning` also open the 3D game. Run `python3 scripts/map_rounds.py` to regenerate `src/map-rounds.json` from `scripts/map-pairs.txt`, the Atlas UMAP layout and the full-text vectors. The script checks the closest article across the entire archive before selecting alternatives. A pair fails review if that article changes, falls outside the top five by semantic midpoint similarity, is weakly or unevenly related to its clues, or is at least 68% of a clue’s distance from the midpoint.
 
-### Blend · 3D
-
-Open `#middle-ground-blend` or switch scoring on the game page. This experimental mode reuses the same four choices and keeps a separate daily score. The winner is the highest scoring **offered** answer. A choice gets 70% of its stored semantic score, 20% of its map proximity and 0.05 per clue connected by a citation in either direction. For half the 3D clue separation R and distance D to the UMAP midpoint, map proximity is R/(R+D), or 1 at the centre. Camera rotation never affects the result. Totals are rounded to three places. A tie for first earns a full point and a gap of at most 0.050 earns half.
+Distances are Euclidean in the saved 3D coordinates. The midpoint is 0% and either clue is 100%. The nearest article earns one point. A pick within 25 percentage points of the winner earns half a point. The full-text embeddings filter puzzles during generation and never change the winner.
 
 The reveal uses the same UMAP coordinates as Atlas. The solid line joins the clues and the dashed lines run from their midpoint to the winner and your pick. Drag or press the arrow keys to rotate. Home resets the view. Reduced motion skips the camera animation.
+
+Each round allows 30 seconds. Toggle the clock for untimed play. Hiding the tab or opening the reader pauses the clock. Running out of time reveals the winner for zero points.

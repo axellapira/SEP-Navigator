@@ -18,9 +18,9 @@ try {
       (process.env.PREVIEW || "http://127.0.0.1:4173/") + "#middle-ground",
     );
     const button = (name) => page.getByRole("button", { name, exact: true });
-    await button("Blend · 3D").click();
-    await page.locator(".mgRule").waitFor();
-    assert.ok(page.url().endsWith("#middle-ground-blend"));
+    await page.getByRole("timer").waitFor();
+    assert.equal(await button("Meaning").count(), 0);
+    assert.ok(page.url().endsWith("#middle-ground"));
     const map = page.locator(".bridgeMap canvas");
     const shot = async (name) => {
       await page.screenshot({ path: "/tmp/blend" + name + width + ".png" });
@@ -31,15 +31,22 @@ try {
         name + " overflow",
       );
     };
-    if (mobile) await button("Switch theme").click();
+    if (mobile) {
+      await button("Switch theme").click();
+      await page.waitForTimeout(250);
+    }
     await shot("Setup");
-    for (const [i, letter] of [..."adacd"].entries()) {
+    for (const [i, letter] of [..."cbcdd"].entries()) {
       await page
         .locator(".mgChoices button")
         .nth(letter.charCodeAt(0) - 97)
         .click();
       await page.locator(".bridgeMap canvas[data-view=fit]").waitFor();
       if (i === 0) {
+        assert.match(
+          await page.locator(".mgRight").innerText(),
+          /The Meaning of Life/,
+        );
         await shot("Map");
         const before = await map.evaluate((el) => el.toDataURL());
         if (mobile) {
@@ -77,15 +84,16 @@ try {
       if (i === 1) await shot("Win");
       if (i < 4) await button("Next pair").click();
     }
-    await page.getByText("Final score · 3.5 / 5").waitFor();
-    await page.locator(".mgNear").waitFor();
-    await shot("Half");
-    await button("Meaning").click();
-    await page.locator(".mgChoices button").first().waitFor();
-    await page.goBack();
-    await page.getByText("Final score · 3.5 / 5").waitFor();
+    await page.getByText("Final score · 4 / 5").waitFor();
+
+    await shot("Final");
+    await page.goto(
+      (process.env.PREVIEW || "http://127.0.0.1:4173/") +
+        "#middle-ground-meaning",
+    );
+    await page.getByText("Final score · 4 / 5").waitFor();
     await page.reload();
-    await page.getByText("Final score · 3.5 / 5").waitFor();
+    await page.getByText("Final score · 4 / 5").waitFor();
     assert.deepEqual(errors, []);
     console.log(width, "passed");
     await page.close();

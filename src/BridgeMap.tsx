@@ -19,14 +19,15 @@ export default function BridgeMap({
   left,
   right,
   winner,
-  pick,
+  pick: choice,
 }: {
   coords: Vec[];
   left: number;
   right: number;
   winner: number;
-  pick: number;
+  pick?: number;
 }) {
+  const pick = choice ?? winner;
   const canvas = useRef<HTMLCanvasElement>(null);
   const reset = useRef(() => {});
   const dark = useStore((s) => s.p.theme === "dark");
@@ -64,10 +65,13 @@ export default function BridgeMap({
     // A turn around the clue axis keeps the winner and the player's pick distinct.
     let roll = 0,
       best = -Infinity;
-    for (let i = -8; i <= 8; i++) {
-      const r = i * 0.14;
+    for (let i = -16; i <= 16; i++) {
+      const r = (i * Math.PI) / 32;
       const y = (id: number) =>
         points[id].y * Math.cos(r) + points[id].z * Math.sin(r);
+      // Keep the projected pick farther away even when much of its offset is depth.
+      const projected = (id: number) => Math.hypot(points[id].x, y(id));
+      if (pick !== winner && projected(pick) <= projected(winner)) continue;
       const score =
         pick === winner
           ? y(winner)
@@ -310,10 +314,10 @@ export default function BridgeMap({
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label={`3D UMAP. The line joins ${data.nodes[left].name} and ${data.nodes[right].name}. Best answer: ${data.nodes[winner].name}. Your pick: ${data.nodes[pick].name}. Use arrow keys to rotate and Home to reset.`}
+        aria-label={`3D UMAP. The line joins ${data.nodes[left].name} and ${data.nodes[right].name}. Best answer: ${data.nodes[winner].name}. ${choice === undefined ? "Time expired." : "Your pick: " + data.nodes[pick].name + "."} Use arrow keys to rotate and Home to reset.`}
       />
       <figcaption>
-        <span>3D UMAP · 20% of score · Drag to rotate</span>
+        <span>3D UMAP · Centre = 0% · Drag to rotate</span>
         <button onClick={() => reset.current()}>Reset view</button>
       </figcaption>
     </figure>

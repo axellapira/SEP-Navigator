@@ -54,10 +54,10 @@ try {
       else await page.keyboard.press("abcd"[(i + 1) % 4]);
       await page.locator(".mgRight").waitFor();
       const scores = await page.locator(".mgChoices small").allTextContents();
-      const top = Math.max(...scores.map((x) => Number(x.slice(-5))));
+      const distance = (x) => Number(x.match(/([0-9.]+)%$/)[1]);
       assert.equal(
-        (await page.locator(".mgRight small").innerText()).slice(-5),
-        top.toFixed(3),
+        distance(await page.locator(".mgRight small").innerText()),
+        Math.min(...scores.map(distance)),
       );
       if (i === 0) {
         assert.match(

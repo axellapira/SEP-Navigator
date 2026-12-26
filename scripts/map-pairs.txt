@@ -1,0 +1,50 @@
+Death|Happiness|The Meaning of Life|Can a finite life be meaningful even if it isn’t happy?
+Ecology|Feminist Ethics|Environmental Ethics|How should care, power and responsibility shape the way we treat ecosystems?
+Political Legitimacy|Political Obligation|Authority|A state’s right to rule raises the question of whether citizens owe it obedience.
+Philosophy of Medicine|Distributive Justice|Public Health Ethics|When medicine is scarce, who should get it first?
+Blaise Pascal|Decision Theory|Pascal’s Wager|Pascal framed religious belief as a choice under uncertainty, weighing what one might gain or lose.
+Pleasure|Well-Being|Hedonism|On a hedonist view, what makes life go well is pleasure and the absence of pain.
+Conceptual Art|Feminist Ethics|Feminist Aesthetics|If an artwork is an idea, who gets to decide whose ideas count as art?
+Miracles|Enlightenment|Hume on Religion|Hume’s essay on miracles asks whether testimony can justify belief in a violation of natural law.
+Common Knowledge|Social Ontology|Social Epistemology|What can a community know together, and what makes it a community of knowers?
+Ancient Ethical Theory|International Distributive Justice|Justice as a Virtue|Ancient thinkers asked what makes a person just. How might that trait guide the way we share resources across borders?
+Animal Cognition|Consciousness|Animal Consciousness|What might it feel like to be an animal that can learn, remember and plan?
+Delusion|Structured Propositions|Belief|Can a delusion be a state of taking a proposition to be true?
+Dialetheism|Self-Reference|Liar Paradox|“This sentence is false” refers to itself and tempts us to call it both true and false.
+Cancer|Disability and Health Care Rationing|Philosophy of Medicine|How should doctors weigh a cancer treatment’s benefits when scarce resources force difficult choices?
+Dante Alighieri|Republicanism|Niccolò Machiavelli|Like Dante, this political thinker came from Florence. His Discourses explore how republics preserve liberty.
+Civil Rights|Legal Rights|Human Rights|A claim that belongs to everyone can also be protected by civil rights law.
+Consciousness|Michel Henry|Phenomenology|Michel Henry explored what it feels like to experience one’s own life from within.
+Divine Providence|Future Contingents|Foreknowledge and Free Will|If God already knows what I will do tomorrow, in what sense can I choose otherwise?
+Africana Philosophy|The Definition of Morality|African Ethics|What makes conduct right in the moral traditions of African societies?
+Evolutionary Epistemology|Moral Character|Morality and Evolutionary Biology|If evolution shaped our capacity to know, could it have shaped our moral dispositions too?
+Faith|Pantheism|Philosophy of Religion|Both trust in the divine and the idea that all reality is divine are questions for this field.
+Quantum Gravity|Counterfactuals|Causation in Physics|If we changed one physical event, would another still happen? The question gets harder when spacetime itself is uncertain.
+Time|Identity|Temporal Parts|One answer to how a thing persists is that it has different parts at different times.
+Formal Epistemology|Virtue Ethics|The Ethics of Belief|Do we have a responsibility to proportion our convictions to the evidence?
+Locke on Real Essence|Theories of Meaning|Natural Kinds|Does a term like “gold” refer to things that share a hidden underlying structure?
+Thomas Reid|Enlightenment|David Hume|Reid challenged the skepticism he found in the work of this fellow Scottish Enlightenment philosopher.
+Backward Causation|Ancient Logic|Future Contingents|Ancient logicians asked whether tomorrow’s events are already settled. Could a later event change what happens today?
+Feminist Ethics|Identity Politics|Feminist Political Philosophy|How should feminist accounts of power and justice address collective identity?
+Personal Identity and Ethics|Liberal Feminism|Feminist Perspectives on Autonomy|How far do our social identities shape our capacity to choose for ourselves?
+Epictetus|Impartiality|Moral Character|A Stoic might ask what kind of person treats strangers as fairly as friends.
+Reflective Equilibrium|Liberalism|John Rawls|Rawls used this method of revising principles and judgments to develop his account of liberal justice.
+Free Logic|Computational Philosophy|Logic and Artificial Intelligence|How can a computer reason about names that might not refer to anything?
+Confucius|Mohism|Chinese Ethics|Confucian concern for family and Mohist impartial care offer competing views of how to treat others.
+The Economic Analysis of Law|Social Networking and Ethics|Business Ethics|How should companies weigh profits against the privacy of people who use their platforms?
+Presocratic Philosophy|Political Obligation|Ancient Political Philosophy|Why should citizens obey their city? That question takes us back to the Greek polis.
+Feminist Bioethics|Feminist Philosophy|Feminist Ethics|Questions about care and power in medicine belong to a wider feminist inquiry into morality.
+Intuition|Bayes’ Theorem|Evidence|Can a gut feeling count as a reason to update the probability of a hypothesis?
+Moral Dilemmas|Moral Epistemology|Moral Reasoning|When duties conflict, how do we work out what we ought to do?
+Self-Consciousness|Egalitarianism|Personal Identity and Ethics|What makes someone the same person over time, and why might that matter for equal treatment?
+Philosophy of Cell Biology|Computational Complexity Theory|Cellular Automata|Simple rules applied to neighboring cells can produce patterns complex enough to perform computations.
+Human Rights|Discrimination|Civil Rights|Protection against unequal treatment is one way universal claims become enforceable civic guarantees.
+Locke On Freedom|Kant and Hume on Causality|Hume on Free Will|Could a choice still be free if it followed inevitably from a chain of causes?
+Pleasure|Value Theory|Well-Being|Does pleasure have value because it makes a person’s life go better for them?
+Alonzo Church|Social Norms|The Normative Status of Logic|If logic gives formal rules of inference, are people obliged to follow them?
+Desiderius Erasmus|The Definition of Morality|Religion and Morality|Erasmus urged Christians to live virtuously. Does right conduct depend on faith?
+Animal Cognition|Dualism|Other Minds|If mind is distinct from body, what can an animal’s behavior tell us about its inner life?
+Phenomenology|Practical Reason|Moral Phenomenology|What does it feel like to recognize that you ought to do something?
+Curry’s Paradox|Dialetheism|Liar Paradox|The familiar sentence that calls itself false is a natural comparison for Curry’s self-referential conditional.
+Scientific Progress|Word Meaning|Theoretical Terms in Science|When a theory changes, does a word like “mass” still mean the same thing?
+Retrocausality in Quantum Mechanics|Models in Science|Scientific Explanation|Does a model that lets later measurements influence earlier events actually explain the observations?
