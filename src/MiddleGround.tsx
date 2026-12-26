@@ -148,19 +148,26 @@ function QuestionTimer({
   );
 }
 
-export default function MiddleGround() {
+export default function MiddleGround({
+  paused,
+  back,
+}: {
+  paused: boolean;
+  back: () => void;
+}) {
   const [date] = useState(day);
   const first = (((date - epoch) % total) + total) % total;
-  const [setIndex, selectSet] = useState(first);
+  const [replay, setReplay] = useState(false);
   const [{ answers, round }, update] = useState(() =>
     restore(date, storageKey),
   );
+  const [summary, showSummary] = useState(answers.length === count);
   const [copied, setCopied] = useState(false);
   const question = useRef<HTMLHeadingElement>(null);
   const activeReader = useStore((s) => s.selected !== null);
-  const daily = setIndex === first;
+  const daily = !replay;
   const dateLabel = new Date(date * 86400000).toISOString().slice(0, 10);
-  const start = setIndex * count;
+  const start = first * count;
   const [puzzle, explanation] = mapSets[start + round];
   const [a, b, options] = puzzle;
   const results = scoreBridge(puzzle, layouts.UMAP);
@@ -199,7 +206,7 @@ export default function MiddleGround() {
     );
   }
   useEffect(() => {
-    if (revealed || activeReader) return;
+    if (revealed || activeReader || paused) return;
     function key(e: KeyboardEvent) {
       if (
         e.repeat ||
@@ -217,16 +224,15 @@ export default function MiddleGround() {
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [revealed, activeReader, answers, round]);
+  }, [revealed, activeReader, paused, answers, round]);
 
   function next() {
     if (complete) {
-      let index = (setIndex + total - 1) % total;
-      if (index === first) index = (index + total - 1) % total;
-      selectSet(index);
-      update({ answers: [], round: 0 });
-      setCopied(false);
-    } else save(round + 1, answers);
+      question.current?.closest(".surface")?.scrollTo(0, 0);
+      showSummary(true);
+      return;
+    }
+    save(round + 1, answers);
     question.current?.focus({ preventScroll: true });
     question.current?.closest(".surface")?.scrollTo(0, 0);
   }
@@ -247,11 +253,87 @@ export default function MiddleGround() {
       prompt("Copy your score", text);
     }
   }
+  if (summary)
+    return (
+      <main className="middleGround mgResults">
+        <div className="mgHeading">
+          <h1>Middle Ground</h1>
+          <span>{daily ? dateLabel : "Replay"}</span>
+        </div>
+        <h2
+          tabIndex={-1}
+          ref={(node) => {
+            node?.focus({ preventScroll: true });
+          }}
+        >
+          Final score{" "}
+          <strong>
+            {points} / {count}
+          </strong>
+        </h2>
+        <ol>
+          {hits.map((hit, i) => {
+            const [r] = mapSets[start + i];
+            const best = scoreBridge(r, layouts.UMAP).find(
+              (item) => item.points === 1,
+            )!;
+            return (
+              <li key={i}>
+                <div>
+                  <small>
+                    {title(r[0])} × {title(r[1])}
+                  </small>
+                  <span>{title(best.id)}</span>
+                </div>
+                <b
+                  className={
+                    hit === 1 ? "mgSuccess" : hit ? "mgPartial" : "mgMiss"
+                  }
+                >
+                  {hit === 1
+                    ? "+1"
+                    : hit
+                      ? "+½"
+                      : answers[i] === -1
+                        ? "Time’s up"
+                        : "0"}
+                </b>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mgActions">
+          <Button
+            variant="default"
+            onClick={(event) => {
+              event.currentTarget.closest(".surface")?.scrollTo(0, 0);
+              setReplay(true);
+              update({ answers: [], round: 0 });
+              setCopied(false);
+              showSummary(false);
+              requestAnimationFrame(() =>
+                question.current?.focus({ preventScroll: true }),
+              );
+            }}
+          >
+            Replay
+          </Button>
+          <Button variant="ghost" onClick={back}>
+            Back to games
+          </Button>
+          {daily && (
+            <Button variant="ghost" onClick={share}>
+              {copied ? "Copied" : "Share score"}
+            </Button>
+          )}
+        </div>
+      </main>
+    );
   return (
     <main className="middleGround">
       <div className="mgHeading">
         <h1>Middle Ground</h1>
-        <span>{daily ? dateLabel : "Practice"}</span>
+        <span>{daily ? dateLabel : "Replay"}</span>
       </div>
       <div className="mgStatus">
         <span>
@@ -260,8 +342,10 @@ export default function MiddleGround() {
         {!revealed && (
           <QuestionTimer
             key={start + round}
-            clockKey={date + ":" + (start + round)}
-            paused={activeReader}
+            clockKey={
+              (daily ? "daily:" : "replay:") + date + ":" + (start + round)
+            }
+            paused={paused || activeReader}
             onExpire={() => choose(-1)}
           />
         )}
@@ -358,6 +442,11 @@ export default function MiddleGround() {
         <div className="mgReveal">
           <div>
             <p>
+              {complete && (
+                <strong>
+                  Final score · {points} / {count}
+                </strong>
+              )}
               {explanation}{" "}
               {selected && !correct && (
                 <>
@@ -368,21 +457,11 @@ export default function MiddleGround() {
               {title(winner.id)} was {(winner.score * 100).toFixed(1)}% away.
               Each clue is 100% away.
             </p>
-            {complete && (
-              <strong>
-                Final score · {points} / {count}
-              </strong>
-            )}
           </div>
           <div className="mgActions">
             <Button variant="default" onClick={next}>
-              {complete ? "Play five more" : "Next pair"}
+              {complete ? "See results" : "Next pair"}
             </Button>
-            {complete && daily && (
-              <Button variant="ghost" onClick={share}>
-                {copied ? "Copied" : "Share score"}
-              </Button>
-            )}
             <Button variant="ghost" onClick={() => visit(winner.id)}>
               Read article
             </Button>

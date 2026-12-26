@@ -92,19 +92,3 @@ export function challenge(pool, path, min, rand = Math.random) {
   }
   return best;
 }
-// Pick a real neighbour and two plausible decoys. Every question has one answer.
-export function lightningRound(g, pool, rand = Math.random) {
-  const choose = (a) => a[Math.floor(rand() * a.length)];
-  const source = choose(pool),
-    neighbors = g.adj[source];
-  const answer = choose([...neighbors].filter((i) => pool.includes(i)));
-  const choices = [answer];
-  const rest = pool.filter((i) => i !== source && !neighbors.has(i));
-  for (let i = 0; i < 2; i++)
-    choices.push(rest.splice(Math.floor(rand() * rest.length), 1)[0]);
-  for (let i = 2; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [choices[i], choices[j]] = [choices[j], choices[i]];
-  }
-  return { source, answer, choices };
-}

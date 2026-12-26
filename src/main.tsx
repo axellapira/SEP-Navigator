@@ -414,7 +414,7 @@ function App() {
     );
   }, [dark]);
   function navigate(i: number) {
-    if (i === 1) mount(true);
+    if (i > 0) mount(true);
     if (page !== i)
       window.history.pushState(
         i === 0 ? snapshot({ ...useStore.getState(), selected: null }) : null,
@@ -424,13 +424,17 @@ function App() {
     go(i);
     set({ selected: null });
   }
-  const [played, mount] = useState(page === 1);
+  function chooseSection(i: number) {
+    navigate(i === 1 ? 3 : i);
+  }
+  const section = page > 0 ? 1 : page;
+  const [played, mount] = useState(page > 0);
   useLayoutEffect(() => {
     let restoring = false;
     let readerDepth = 0;
     function restoreRoute() {
       const i = route();
-      if (i === 1) mount(true);
+      if (i > 0) mount(true);
       go(i);
       open("");
       restoring = true;
@@ -487,7 +491,7 @@ function App() {
     <div className={page === -1 ? "home" : "app desk"}>
       {page === -1 ? (
         <Suspense fallback={null}>
-          <Landing navigate={navigate} search={() => open("search")} />
+          <Landing navigate={chooseSection} search={() => open("search")} />
         </Suspense>
       ) : (
         <>
@@ -556,17 +560,17 @@ function App() {
                 const Icon = icons[i];
                 return {
                   label,
-                  active: i === page,
+                  active: i === section,
                   icon: (
                     <span
                       className={
-                        "tile tile" + i + (page === i ? " activeTile" : "")
+                        "tile tile" + i + (section === i ? " activeTile" : "")
                       }
                     >
                       <Icon />
                     </span>
                   ),
-                  onClick: () => navigate(i),
+                  onClick: () => chooseSection(i),
                 };
               }),
               { separator: true },
@@ -607,8 +611,8 @@ function App() {
               return (
                 <button
                   key={s}
-                  aria-current={page === i ? "page" : undefined}
-                  onClick={() => navigate(i)}
+                  aria-current={section === i ? "page" : undefined}
+                  onClick={() => chooseSection(i)}
                 >
                   <Icon />
                   {s}
@@ -639,12 +643,16 @@ function App() {
           )}
           {page === 2 && (
             <div className="surface">
-              <MiddleGround />
+              <MiddleGround paused={!!modal} back={() => navigate(3)} />
             </div>
           )}
           {played && (
-            <div className="surface" hidden={page !== 1}>
-              <Game middleGround={() => navigate(2)} />
+            <div className="surface" hidden={page !== 1 && page !== 3}>
+              <Game
+                picker={page === 3}
+                race={() => navigate(1)}
+                middle={() => navigate(2)}
+              />
             </div>
           )}
         </Suspense>
@@ -691,8 +699,8 @@ function App() {
                   notes or follow its connections.
                 </p>
                 <p>
-                  Use ⌘K or Ctrl K to search. Explore related articles in Atlas
-                  or race through citation links in Speedrun.
+                  Use ⌘K or Ctrl K to search. Open Games to race through citations
+                  in Speedrun or find the 3D midpoint in Middle Ground.
                 </p>
                 <p>
                   Notes and bookmarks stay in this browser. Open search to find

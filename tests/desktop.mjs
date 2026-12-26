@@ -69,6 +69,7 @@ try {
       .waitFor();
     await button("Show citations").click();
     await page.getByText("9 connected entries").waitFor();
+    await button("Games").click();
     await button("Speedrun").click();
     assert.equal(await button("Blind").count(), 0);
     await button("Shuffle").click();

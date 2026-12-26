@@ -92,6 +92,10 @@ Click a network node to explore its direct neighbours inside the same pane. The 
 The navigation dock adapts React Bits Dock. The Storybook bookshelf adapts licensed React Bits Showcase 9 with covers generated from the article data. Citation links reflect the Winter 2021 snapshot. Semantic links are derived from the text corpus described above.
 
 
+## Games
+
+Choose **Games** to open `#games`. Expand Speedrun to see the route or Middle Ground to rotate a worked example. Play starts the selected game.
+
 ## Speedrun
 
 Speedrun opens with a random pair of articles. Start the race or shuffle to get another pair. Exclude disciplines to restrict intermediate articles. Shared links preserve these exclusions. Reach the target in as few hops as possible by following citations in either direction. Select a neighbour on the map or in the searchable list. A gold ring marks the target when it’s one hop away. The route preview shows the minimum number of hops. During play, the trail shows recent articles and the meter tracks how much closer you are to the target.
@@ -101,7 +105,7 @@ Back undoes a hop while the clock keeps running. Hint highlights a shortest next
 
 ## Middle Ground
 
-At #middle-ground, choose which of four articles sits closest to the midpoint of two clues. Each UTC day has five shared rounds. The browser saves daily progress locally. Extra practice uses earlier sets and leaves the daily score intact. Sharing copies the date, score, a spoiler-free result grid and a link to the current daily game.
+At #middle-ground, choose which of four articles sits closest to the midpoint of two clues. Each UTC day has five shared rounds. The browser saves daily progress locally. After the fifth reveal, See results shows the score and all five answers. Replay repeats the set without replacing the daily score. Sharing copies the date, score, a spoiler-free result grid and a link to the current daily game.
 
 ### 3D midpoint
 

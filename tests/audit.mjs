@@ -53,9 +53,10 @@ try {
     await field("Search").press("ArrowDown");
     await field("Search").press("Enter");
     await read();
+    await click("Games");
     await click("Speedrun");
-    await page.locator(".raceSetup h1").waitFor();
-    assert.ok(page.url().endsWith("#speedrun"));
+    await page.locator(".raceSetup").waitFor();
+    assert.ok(page.url().endsWith("#games"));
     await page.goBack();
     await page.locator(".atlasMeaning canvas").waitFor();
     assert.deepEqual(errors, []);

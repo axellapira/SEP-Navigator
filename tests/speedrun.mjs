@@ -120,9 +120,13 @@ try {
     await button("Retry").click();
     await button("Give up").click();
     await button("New race").click();
-    await button("Lightning · 60-second citation quiz").click();
-    await button("Start 60 seconds").click();
-    await button("Exit").click();
+    await button("Games").click();
+    assert.equal(await page.locator(".gameOption").count(), 2);
+    await button("Middle Ground").click();
+    await button("Play Middle Ground").click();
+    await page.locator(".mgChoices").waitFor();
+    await button("Games").click();
+    await button("Speedrun").click();
     await button("Start race").waitFor();
     assert.deepEqual(errors, []);
     console.log(width, "passed");

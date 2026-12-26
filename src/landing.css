@@ -273,14 +273,10 @@
     min-height: 70px;
   }
   .sitemap {
-    flex: 1;
-    justify-content: space-between;
-    gap: 0;
+    gap: 7vw;
   }
-  .sitemap button {
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
+  .mast .sitemap button {
+    font-size: 14px;
   }
   .coverTools {
     margin-left: 4vw;
@@ -595,4 +591,78 @@
     max-width: 480px;
     justify-self: center;
   }
+}
+
+.cover h1 span {
+  display: inline-block;
+}
+
+/* The first cover unfolds under the loader's 220 ms fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover[data-entrance] {
+    --cover-ease: cubic-bezier(.2, .75, .2, 1);
+  }
+  .cover[data-entrance] .mast {
+    position: relative;
+    border-color: transparent;
+  }
+  .cover[data-entrance] .mast::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: currentColor;
+    opacity: .25;
+    transform-origin: left;
+    animation: cover-rule 660ms var(--cover-ease) 65ms backwards;
+  }
+  .cover[data-entrance] :is(.sitemap, .coverTools, .dek, .entrypoints, .lifeControls) {
+    animation: cover-rise 510ms var(--cover-ease) var(--arrival, 90ms) backwards;
+  }
+  .cover[data-entrance] .coverTools { --arrival: 160ms; }
+  .cover[data-entrance] .dek { --arrival: 320ms; }
+  .cover[data-entrance] .entrypoints { --arrival: 415ms; }
+  .cover[data-entrance] .lifeControls { --arrival: 510ms; }
+  .cover[data-entrance] h1 span {
+    animation: cover-type 660ms var(--cover-ease) var(--arrival, 85ms) backwards;
+  }
+  .cover[data-entrance] h1 span:nth-child(2) { --arrival: 145ms; }
+  .cover[data-entrance] h1 span:nth-child(3) { --arrival: 205ms; }
+  .cover[data-entrance] h1 span:nth-child(4) { --arrival: 265ms; }
+  .cover[data-entrance] .lifeRelief::before {
+    animation: cover-disc 740ms var(--cover-ease) 115ms backwards;
+  }
+  .cover[data-entrance] .portrait::before,
+  .cover[data-entrance] .lifeStudy {
+    animation: cover-cells 620ms steps(24) 290ms backwards;
+  }
+  /* A slow texture fetch must not consume the sculpture's entrance. */
+  .cover[data-entrance] .plaster :is(img, .depth-image__canvas[data-painted]) {
+    animation: cover-marble 680ms var(--cover-ease) 90ms backwards;
+  }
+  .cover[data-entrance] .depth-image__canvas:not([data-painted]) {
+    opacity: 0;
+  }
+}
+@keyframes cover-rule {
+  from { transform: scaleX(0); }
+}
+@keyframes cover-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes cover-type {
+  from { opacity: 0; transform: translateY(.42em); clip-path: inset(0 -8% 100%); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(-15% -8% -32%); }
+}
+@keyframes cover-disc {
+  from { transform: scale(.08); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: scale(1); }
+}
+@keyframes cover-marble {
+  from { opacity: 0; transform: translateY(5%); }
+}
+@keyframes cover-cells {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }

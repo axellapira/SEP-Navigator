@@ -39,8 +39,9 @@ try {
     await click("Connections");
     await page.locator(".splitGraph canvas[data-physics=settled]").waitFor();
     await shot("atlas");
+    await click("Games");
     await click("Speedrun");
-    await page.locator(".raceSetup h1").waitFor();
+    await page.locator(".raceSetup").waitFor();
     await shot("Speedrun");
     console.log(width, errs);
     assert.equal(errs.length, 0);

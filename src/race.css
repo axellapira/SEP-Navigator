@@ -267,15 +267,13 @@
   width: min(1080px, 100%);
 }
 .raceMast,
-.otherRace,
 .raceRecord,
 .course,
 .distanceMeter {
   display: flex;
   align-items: center;
 }
-.raceMast,
-.otherRace {
+.raceMast {
   justify-content: space-between;
   gap: 14px;
 }
@@ -356,16 +354,6 @@
 }
 .raceCard .actions .primary {
   padding-inline: 26px;
-}
-.otherRace {
-  margin-top: 32px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  align-items: start;
-}
-.otherRace .btn {
-  color: var(--dim);
-  padding-inline: 0;
 }
 .raceSetup .ghost:hover:not(:disabled) {
   color: var(--accent);
@@ -453,14 +441,6 @@
   }
   .course {
     margin: 15px 0 8px;
-  }
-  .otherRace {
-    flex-direction: column;
-    margin-top: 15px;
-    padding-top: 12px;
-  }
-  .otherRace .btn {
-    font-size: 13px;
   }
   .distanceMeter {
     margin-bottom: 6px;

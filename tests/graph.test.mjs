@@ -108,22 +108,6 @@ test("local MCP server answers all tools and rejects unknown IDs", async () => {
     await client.close();
   }
 });
-import { lightningRound } from "../src/graph.mjs";
-test("lightning has one real connection per question", () => {
-  const popular = data.nodes.flatMap((n, i) => (n.incoming >= 10 ? [i] : []));
-  const pool = popular.filter((i) =>
-    [...g.adj[i]].some((j) => popular.includes(j)),
-  );
-  for (let seed = 0; seed < 2000; seed++) {
-    const { answer, source, choices } = lightningRound(g, pool, random(seed));
-    assert.equal(new Set(choices).size, 3);
-    assert.deepEqual(
-      choices.filter((i) => g.adj[source].has(i)),
-      [answer],
-    );
-  }
-});
-
 import { createField, createPull } from "../src/physics.mjs";
 test("a released article drifts and pulls its subgroup into a new layout", () => {
   const nodes = data.nodes.flatMap((n, id) =>

@@ -28,7 +28,7 @@ try {
     });
     await title.waitFor();
     const menu = page.getByRole("navigation", { name: "Main" });
-    assert.equal(await menu.locator("button > svg").count(), 2);
+    assert.equal(await menu.locator("button > svg").count(), 0);
     assert.equal(
       await page
         .locator(
@@ -119,6 +119,7 @@ try {
     assert.equal(await page.locator(".atlas .switch").count(), 0);
     await button("SEP Navigator").click();
     await title.waitFor();
+    assert.equal(await page.locator(".cover[data-entrance]").count(), 0);
     assert.deepEqual(errors, []);
     console.log(width, "lighting, theme, navigation and return passed");
     await page.close();

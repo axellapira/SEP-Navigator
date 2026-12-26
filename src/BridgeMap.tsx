@@ -20,12 +20,14 @@ export default function BridgeMap({
   right,
   winner,
   pick: choice,
+  example = false,
 }: {
   coords: Vec[];
   left: number;
   right: number;
   winner: number;
   pick?: number;
+  example?: boolean;
 }) {
   const pick = choice ?? winner;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -314,7 +316,7 @@ export default function BridgeMap({
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label={`3D UMAP. The line joins ${data.nodes[left].name} and ${data.nodes[right].name}. Best answer: ${data.nodes[winner].name}. ${choice === undefined ? "Time expired." : "Your pick: " + data.nodes[pick].name + "."} Use arrow keys to rotate and Home to reset.`}
+        aria-label={`3D UMAP. The line joins ${data.nodes[left].name} and ${data.nodes[right].name}. Best answer: ${data.nodes[winner].name}. ${example ? "Example." : choice === undefined ? "Time expired." : "Your pick: " + data.nodes[pick].name + "."} Use arrow keys to rotate and Home to reset.`}
       />
       <figcaption>
         <span>3D UMAP · Centre = 0% · Drag to rotate</span>

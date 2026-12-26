@@ -19,6 +19,11 @@ try {
     const timer = page.locator(".mgTimer");
     const next = page.getByText("Next pair", { exact: true });
     await timer.waitFor();
+    await page.getByRole("button", { name: "About and help" }).click();
+    await page.getByRole("dialog").waitFor();
+    await page.clock.fastForward(40000);
+    await page.keyboard.press("Escape");
+    await timer.waitFor();
     await page.clock.fastForward(5000);
     const pausedAt = await timer.innerText();
     assert.match(pausedAt, /^0:2[345]$/);

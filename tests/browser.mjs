@@ -213,8 +213,9 @@ try {
     await screenshot("article");
     await click("Local graph");
     await click("Reset filters");
+    await click("Games");
     await click("Speedrun");
-    await page.waitForSelector(".raceSetup h1");
+    await page.waitForSelector(".raceSetup");
     await screenshot("game");
     await click("Start race");
     for (let i = 0; i < 9; i++) {
@@ -234,10 +235,6 @@ try {
     await button("Retry").waitFor();
     await screenshot("won");
     await click("New race");
-    await click("Lightning · 60-second citation quiz");
-    await click("Start 60 seconds");
-    await page.locator("section .btn:visible").first().click();
-    await click("Exit");
     await click("Shuffle");
     await click("Start race");
     await page.locator(".choices button").first().click();

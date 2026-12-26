@@ -44,7 +44,8 @@ try {
     );
     await page.locator(".finishSpread").scrollIntoViewIfNeeded();
     const before = await page.locator(".cover").evaluate((el) => el.scrollTop);
-    await click("Open Speedrun");
+    await click("Choose a game");
+    await click("Speedrun");
     await page.locator(".raceSetup").waitFor();
     await page.goBack();
     await page.locator(".finishSpread").waitFor();

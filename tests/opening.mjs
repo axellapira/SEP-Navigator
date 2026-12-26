@@ -21,6 +21,13 @@ try {
       await gate;
       await route.continue();
     });
+    await page.addInitScript(() => {
+      window.entrances = [];
+      document.addEventListener("animationstart", (event) => {
+        if (event.animationName.startsWith("cover-"))
+          window.entrances.push(event.animationName);
+      });
+    });
     await page.goto(url, { waitUntil: "domcontentloaded" });
     const opening = page.getByRole("status", { name: "Loading SEP Navigator" });
     await opening.waitFor();
@@ -35,6 +42,18 @@ try {
     release();
     await page.getByRole("button", { name: "Open the atlas" }).waitFor();
     await page.locator("#opening").waitFor({ state: "detached" });
+    if (width === 390) {
+      assert.equal(await page.locator(".cover[data-entrance]").count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.entrances), []);
+    } else {
+      await page.waitForFunction(() =>
+        ["rule", "rise", "type", "disc", "cells", "marble"].every((name) =>
+          window.entrances.includes("cover-" + name),
+        ),
+      );
+      await page.keyboard.press("Tab");
+      await page.locator(".cover:not([data-entrance])").waitFor();
+    }
     await page.close();
   }
   const page = await browser.newPage();

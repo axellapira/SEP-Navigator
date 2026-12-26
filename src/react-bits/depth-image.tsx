@@ -536,6 +536,7 @@ const createDepthImage = (
       y = ty;
     }
     draw();
+    if (!canvas.hasAttribute("data-painted")) canvas.setAttribute("data-painted", "");
     const busy = s.view === "lit" && rate > 0 && (settling || (orbiting && s.orbitRadius !== 0));
     if (busy) wake();
     else last = 0;
@@ -760,6 +761,7 @@ export const DepthImage = ({
       canvas.style.filter = settingsRef.current.clay ? "grayscale(1) contrast(1.85)" : "";
       canvas.style.backgroundRepeat = "no-repeat";
       canvas.style.backgroundSize = settingsRef.current.fit;
+      canvas.setAttribute("data-painted", "");
     };
     const start = () => {
       controller.current = createDepthImage(root, canvas, settingsRef);

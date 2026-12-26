@@ -11,10 +11,9 @@ import {
 } from "lucide-react";
 import DepthImage from "./react-bits/depth-image";
 import { LifeStudy, LifeButton } from "./Life";
-import { homePages } from "./navigation";
+import { pages } from "./navigation";
 
 import Swap from "./react-bits/3d-letter-swap";
-import StaggeredText from "./react-bits/staggered-text";
 import Magnet from "./react-bits/Magnet";
 import { data, g, set, save, useStore } from "./store";
 
@@ -266,6 +265,9 @@ function QuestionIndex({ open }: { open: () => void }) {
   );
 }
 
+// Replay on a fresh page load, never when returning from a tool.
+let hasShownCover = false;
+
 export default function Landing({
   navigate: go,
   search,
@@ -274,7 +276,14 @@ export default function Landing({
   search: () => void;
 }) {
   const cover = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState(
+    () =>
+      !hasShownCover &&
+      !history.state?.coverScroll &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   useLayoutEffect(() => {
+    hasShownCover = true;
     if (cover.current)
       cover.current.scrollTop = history.state?.coverScroll ?? 0;
   }, []);
@@ -295,11 +304,16 @@ export default function Landing({
       .connection?.saveData;
 
   return (
-    <div className="cover" ref={cover}>
+    <div
+      className="cover"
+      ref={cover}
+      data-entrance={entering || undefined}
+      onFocusCapture={entering ? () => setEntering(false) : undefined}
+    >
       <div className="jacket">
         <div className="mast">
           <div className="sitemap" role="navigation" aria-label="Main">
-            {homePages.map((s, i) => {
+            {pages.map((s, i) => {
               return (
                 <LifeButton key={s} onClick={() => navigate(i)}>
                   <Swap
@@ -332,16 +346,10 @@ export default function Landing({
           </div>
         </div>
         <div className="frontispiece">
-          <StaggeredText
-            as="h1"
-            text="An atlas of philosophy"
-            segmentBy="lines"
-            blur={false}
-            delay={65}
-            duration={0.38}
-            from={{ opacity: 0, y: 12 }}
-            to={{ opacity: 1, y: 0 }}
-          />
+          <h1>
+            <span>An</span> <span>atlas</span> <span>of</span>{" "}
+            <span>philosophy</span>
+          </h1>
           <div className="preface">
             <p className="dek">
               Follow the connections between{" "}
@@ -438,13 +446,13 @@ export default function Landing({
       <div className="finishSpread">
         <div className="jacket">
           <div>
-            <h2>Speedrun</h2>
+            <h2>Games</h2>
             <p>
-              Follow citations from one article to another. Find the shortest
-              route and beat your best time.
+              Race through citations in Speedrun or find the idea between two
+              articles in Middle Ground.
             </p>
             <LifeButton className="pageLink" onClick={() => navigate(1)}>
-              Open Speedrun
+              Choose a game
             </LifeButton>
           </div>
           <TrackPrint />

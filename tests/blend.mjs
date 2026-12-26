@@ -84,16 +84,26 @@ try {
       if (i === 1) await shot("Win");
       if (i < 4) await button("Next pair").click();
     }
-    await page.getByText("Final score · 4 / 5").waitFor();
+    await button("See results").click();
+    await page
+      .locator(".mgResults h2 strong")
+      .filter({ hasText: "4 / 5" })
+      .waitFor();
 
     await shot("Final");
     await page.goto(
       (process.env.PREVIEW || "http://127.0.0.1:4173/") +
         "#middle-ground-meaning",
     );
-    await page.getByText("Final score · 4 / 5").waitFor();
+    await page
+      .locator(".mgResults h2 strong")
+      .filter({ hasText: "4 / 5" })
+      .waitFor();
     await page.reload();
-    await page.getByText("Final score · 4 / 5").waitFor();
+    await page
+      .locator(".mgResults h2 strong")
+      .filter({ hasText: "4 / 5" })
+      .waitFor();
     assert.deepEqual(errors, []);
     console.log(width, "passed");
     await page.close();

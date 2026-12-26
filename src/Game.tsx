@@ -1,8 +1,8 @@
 import { useEffect, useState, useMemo } from "react";
 import { Field, type RaceField } from "./Network";
 import "./race.css";
+import Games from "./Games";
 
-import Lightning from "./Lightning";
 import { all, data, g, save, useStore, visit } from "./store";
 import { challenge, normalize } from "./graph.mjs";
 import { Button } from "./ui";
@@ -51,8 +51,15 @@ function newPair(excluded: number[], avoid: number[] = []): [number, number] {
   );
   return direct[Math.floor(Math.random() * direct.length)];
 }
-export default function Game({ middleGround }: { middleGround: () => void }) {
-  const [lightning, arcade] = useState(false);
+export default function Game({
+  picker,
+  race,
+  middle,
+}: {
+  picker: boolean;
+  race: () => void;
+  middle: () => void;
+}) {
   const [excluded, exclude] = useState<number[]>(initialExclusions);
   const [[a, b], setPair] = useState<[number, number]>(() => {
     const from = g.ids.get(pair[0]),
@@ -141,6 +148,7 @@ export default function Game({ middleGround }: { middleGround: () => void }) {
   }
   function play() {
     if (optimal.length < 2) return;
+    if (picker) race();
     reset();
     const time = Date.now();
     begin(time);
@@ -189,114 +197,126 @@ ${url}`
       {copied ? "Copied" : "Share challenge"}
     </Button>
   );
-  if (lightning) return <Lightning leave={() => arcade(false)} />;
-  if (!begun)
+  if (!begun || picker)
     return (
-      <main className="raceSetup">
-        <div className="raceMast">
-          <h1>Speedrun</h1>
-          <div className="raceRecord">
-            {p.wins} {p.wins === 1 ? "win" : "wins"}
+      <Games
+        key={picker ? "picker" : "setup"}
+        initial={picker ? null : "speed"}
+        middle={middle}
+      >
+        {begun ? (
+          <div className="raceResume">
+            <p>
+              {name(a)} → {name(b)}
+            </p>
+            <Button variant="default" onClick={race}>
+              {finish ? "View result" : "Resume race"}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                reset();
+                shuffle();
+              }}
+            >
+              New race
+            </Button>
           </div>
-        </div>
-        <p>
-          Follow citations from start to target in as few hops as possible. Each
-          article you choose is one hop.
-        </p>
-        <section className="raceCard" aria-label="Race route">
-          <div className="matchup">
-            <div>
-              <small>Start</small>
-              <h2>{name(a)}</h2>
-            </div>
-            <div>
-              <small>Target</small>
-              <h2>{name(b)}</h2>
-            </div>
-          </div>
-          {optimal.length > 1 && (
-            <div className="course raceCourse" aria-hidden="true">
-              {optimal.map((id) => (
-                <span key={id} />
-              ))}
-            </div>
-          )}
-          <p className="racePar" aria-live="polite">
-            {optimal.length < 2
-              ? "No route available. Shuffle or clear exclusions."
-              : "Shortest route · " + hops(optimal.length - 1)}
-            {best != null && " · Best " + clock(best)}
-            {params.has("c") &&
-              params.getAll("exclude").join("|") ===
-                q.getAll("exclude").join("|") &&
-              pair[0] === data.nodes[a].id &&
-              pair[1] === data.nodes[b].id &&
-              " · Shared result " +
-                hops(Number(params.get("c"))) +
-                " in " +
-                clock(Number(params.get("t"))) +
-                (params.has("hint") ? " with hints" : "")}
-          </p>
-          <details className="raceFilters">
-            <summary>
-              Exclude disciplines
-              {excluded.length ? " (" + excluded.length + ")" : ""}
-            </summary>
-            <p>Applies to the articles between start and target.</p>
-            <div>
-              {data.categories.map((c, i) => (
-                <label key={c}>
-                  <input
-                    type="checkbox"
-                    checked={excluded.includes(i)}
-                    onChange={() => {
-                      exclude(
-                        excluded.includes(i)
-                          ? excluded.filter((x) => x !== i)
-                          : [...excluded, i].sort((x, y) => x - y),
-                      );
+        ) : (
+          <div className="raceSetup">
+            <section className="raceCard" aria-label="Race route">
+              <div className="matchup">
+                <div>
+                  <small>Start</small>
+                  <h2>{name(a)}</h2>
+                </div>
+                <div>
+                  <small>Target</small>
+                  <h2>{name(b)}</h2>
+                </div>
+              </div>
+              {optimal.length > 1 && (
+                <div className="course raceCourse" aria-hidden="true">
+                  {optimal.map((id) => (
+                    <span key={id} />
+                  ))}
+                </div>
+              )}
+              <p className="racePar" aria-live="polite">
+                {optimal.length < 2
+                  ? "No route available. Shuffle or clear exclusions."
+                  : "Shortest route · " + hops(optimal.length - 1)}
+                {best != null && " · Best " + clock(best)}
+                {params.has("c") &&
+                  params.getAll("exclude").join("|") ===
+                    q.getAll("exclude").join("|") &&
+                  pair[0] === data.nodes[a].id &&
+                  pair[1] === data.nodes[b].id &&
+                  " · Shared result " +
+                    hops(Number(params.get("c"))) +
+                    " in " +
+                    clock(Number(params.get("t"))) +
+                    (params.has("hint") ? " with hints" : "")}
+              </p>
+              <details className="raceFilters">
+                <summary>
+                  Exclude disciplines
+                  {excluded.length ? " (" + excluded.length + ")" : ""}
+                </summary>
+                <p>Applies to the articles between start and target.</p>
+                <div>
+                  {data.categories.map((c, i) => (
+                    <label key={c}>
+                      <input
+                        type="checkbox"
+                        checked={excluded.includes(i)}
+                        onChange={() => {
+                          exclude(
+                            excluded.includes(i)
+                              ? excluded.filter((x) => x !== i)
+                              : [...excluded, i].sort((x, y) => x - y),
+                          );
+                          copy(false);
+                        }}
+                      />
+                      {c}
+                    </label>
+                  ))}
+                </div>
+                {excluded.length > 0 && (
+                  <button
+                    onClick={() => {
+                      exclude([]);
                       copy(false);
                     }}
-                  />
-                  {c}
-                </label>
-              ))}
-            </div>
-            {excluded.length > 0 && (
-              <button
-                onClick={() => {
-                  exclude([]);
-                  copy(false);
-                }}
-              >
-                Clear exclusions
-              </button>
-            )}
-          </details>
-          <div className="actions">
-            <Button
-              className="startRace"
-              variant="default"
-              onClick={play}
-              disabled={optimal.length < 2}
-            >
-              Start race
-            </Button>
-            <Button variant="ghost" onClick={shuffle}>
-              Shuffle
-            </Button>
-            {shareButton}
+                  >
+                    Clear exclusions
+                  </button>
+                )}
+              </details>
+              <div className="actions">
+                <Button
+                  className="startRace"
+                  variant="default"
+                  onClick={play}
+                  disabled={optimal.length < 2}
+                >
+                  Start race
+                </Button>
+                <Button variant="ghost" onClick={shuffle}>
+                  Shuffle
+                </Button>
+                {shareButton}
+              </div>
+              {p.wins > 0 && (
+                <small className="raceRecord">
+                  {p.wins} {p.wins === 1 ? "win" : "wins"}
+                </small>
+              )}
+            </section>
           </div>
-        </section>
-        <div className="otherRace">
-          <Button variant="ghost" onClick={middleGround}>
-            Middle Ground
-          </Button>
-          <Button variant="ghost" onClick={() => arcade(true)}>
-            Lightning · 60-second citation quiz
-          </Button>
-        </div>
-      </main>
+        )}
+      </Games>
     );
   if (finish) {
     const perfect = won && moves === optimal.length - 1;

@@ -37,10 +37,26 @@ try {
     await page.locator(".sitemap").waitFor();
     await page.waitForTimeout(650);
     await shot("Home");
-    await page
-      .locator(".sitemap")
-      .getByRole("button", { name: "Middle Ground" })
-      .click();
+    await button("Games").click();
+    await page.locator(".gamesPage").waitFor();
+    assert.equal(await page.getByRole("dialog").count(), 0);
+    assert.equal(new URL(page.url()).hash, "#games");
+    assert.deepEqual(await page.locator(".gameOption span").allTextContents(), [
+      "Speedrun",
+      "Middle Ground",
+    ]);
+    await page.screenshot({ path: "/tmp/menu" + width + ".png" });
+    await button("Speedrun").click();
+    await button("Start race").waitFor();
+    await button("Middle Ground").click();
+    await page.locator(".mapPreview canvas[data-view=fit]").waitFor();
+    assert.equal(
+      await button("Speedrun").getAttribute("aria-expanded"),
+      "false",
+    );
+    assert.equal(await page.locator(".mgTimer").count(), 0);
+    await shot("Preview");
+    await button("Play Middle Ground").click();
     await page.locator(".mgChoices").waitFor();
     assert.equal(new URL(page.url()).hash, "#middle-ground");
     await shot("Start");
@@ -98,6 +114,8 @@ try {
       }
       if (i < 4) await button("Next pair").click();
     }
+    await button("See results").click();
+    assert.equal(await page.locator(".mgResults li").count(), 5);
     await button("Share score").click();
     await button("Copied").waitFor();
     assert.match(
@@ -105,15 +123,16 @@ try {
       /\/5  [■□]( [■□]){4}/,
     );
     await shot("End");
-    await button("Play five more").click();
-    await page.getByText("Practice", { exact: true }).waitFor();
+    const finalScore = await page.locator(".mgResults h2").innerText();
+    await button("Replay").click();
+    await page.getByText("Round 1 of 5", { exact: true }).waitFor();
+    assert.equal(await page.locator(".mgChoices button").count(), 4);
     await page.reload();
-    await button("Share score").waitFor();
-    await button("Speedrun").click();
-    await page
-      .locator(".otherRace")
-      .getByRole("button", { name: "Middle Ground" })
-      .click();
+    assert.equal(await page.locator(".mgResults h2").innerText(), finalScore);
+    await button("Back to games").click();
+    await page.locator(".gamesPage").waitFor();
+    await button("Middle Ground").click();
+    await button("Play Middle Ground").click();
     await button("Share score").waitFor();
     assert.deepEqual(errors, []);
     await page.close();
