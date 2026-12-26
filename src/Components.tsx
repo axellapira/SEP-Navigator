@@ -98,7 +98,11 @@ export function ComponentPanel({
             pct(components.reduce((n, c) => n + c.variance, 0)) +
             " of variance · 100,000 terms"
           ) : (
-            "Loading components…"
+            <span
+              className="skeletonBar"
+              role="status"
+              aria-label="Loading components"
+            />
           )}
         </span>
         {!compact && (

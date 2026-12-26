@@ -439,6 +439,9 @@ export default function Landing({
           >
             Explore the map <ArrowUpRight />
           </LifeButton>
+          <a className="agentGuide" href="./students.html">
+            Connect a research agent via MCP <ArrowUpRight />
+          </a>
         </div>
 
         <IdeaPrint />

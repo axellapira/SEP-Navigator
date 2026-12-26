@@ -666,3 +666,15 @@
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
 }
+
+.cover .agentGuide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 16px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cover .agentGuide:hover { color: var(--accent); }

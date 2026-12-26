@@ -586,3 +586,114 @@
     column-gap: 6px;
   }
 }
+
+/* Use the live Atlas grid so loading doesn't move the plot or sidebar. */
+.mapSkeleton {
+  --placeholder: color-mix(in srgb, var(--text) 12%, transparent);
+  pointer-events: none;
+}
+.mapSkeleton i,
+.skeletonBar {
+  display: block;
+  height: 12px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.skeletonBar {
+  display: inline-block;
+  width: 86px;
+  height: 16px;
+}
+.mapSkeleton .mapTools span {
+  color: transparent;
+  background: linear-gradient(var(--placeholder) 0 0) left center / 100% 12px
+    no-repeat;
+}
+.mapSkeleton .projectionTabs span {
+  line-height: 46px;
+}
+.mapSkeleton .disciplineKey span {
+  padding-left: 15px;
+  line-height: 32px;
+}
+.mapSkeleton .mapTools > i {
+  width: 32px;
+  height: 16px;
+}
+.atlasMeaning .mapSkeleton .mapPlot {
+  background: none;
+}
+.skeletonCloud {
+  position: relative;
+  height: 0;
+  flex: 1;
+}
+.skeletonCloud svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--text) 24%, transparent);
+}
+.mapSkeleton .mapPlot .skeletonFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 38px;
+  padding-inline: 12px;
+}
+.skeletonFooter i {
+  width: 12%;
+}
+.skeletonFooter i:last-child {
+  width: 118px;
+}
+.mapSkeleton .mapDetail i {
+  margin: 12px 0 18px;
+}
+.mapSkeleton .mapDetail .skeletonTitle {
+  width: 44%;
+  height: 28px;
+  margin-top: 6px;
+}
+.mapSkeleton .mapDetail .skeletonAction {
+  width: 84%;
+  height: 36px;
+}
+.mapSkeleton hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+@media (max-width: 870px) {
+  .skeletonCloud {
+    min-height: clamp(300px, 48dvh, 550px);
+  }
+  .expandedMap .skeletonCloud {
+    min-height: 65dvh;
+  }
+}
+@media (max-width: 760px) {
+  .mapSkeleton .disciplineKey span {
+    line-height: 30px;
+    padding-left: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .mapSkeleton .disciplineKey span {
+    padding-left: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mapSkeleton,
+  .skeletonBar {
+    animation: map-pulse 1.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes map-pulse {
+  from {
+    opacity: 0.56;
+  }
+  to {
+    opacity: 1;
+  }
+}

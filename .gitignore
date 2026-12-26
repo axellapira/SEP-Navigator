@@ -12,3 +12,4 @@ public/similarity.json
 __pycache__/
 .embedding-work/
 public/layouts.json
+public/sep-navigator.cjs

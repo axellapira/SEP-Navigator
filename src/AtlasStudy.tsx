@@ -11,7 +11,6 @@ import { data, all, set, useStore } from "./store";
 import { random } from "./graph.mjs";
 
 import ReadingMap from "./ReadingMap";
-import "./atlas-study.css";
 
 const keys = ["radial", "packing", "voronoi", "sunburst"];
 const names = ["Radial tree", "Circle packing", "Voronoi", "Sunburst"];

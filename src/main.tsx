@@ -46,6 +46,8 @@ import Dock from "./react-bits/Dock";
 import { BookOpen, Dices } from "lucide-react";
 import "./style.css";
 import "./desk.css";
+import "./atlas-study.css";
+import { AtlasSkeleton } from "./MapSkeleton";
 const Taxonomy = lazy(() => import("./Taxonomy")),
   Article = lazy(() => import("./Article")),
   MiddleGround = lazy(() => import("./MiddleGround")),
@@ -633,7 +635,7 @@ function App() {
         </>
       )}
       <div className="workspace" hidden={page === -1}>
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={page === 0 ? <AtlasSkeleton /> : <p>Loading…</p>}>
           {page === 0 && (
             <div ref={fadeIn} className="surface">
               <AtlasViews>
@@ -709,7 +711,7 @@ function App() {
                 <Backup />
                 <div className="actions">
                   <a className="btn outlineBtn" href="./students.html">
-                    Student MCP tools <ArrowUpRight />
+                    Research agents · MCP <ArrowUpRight />
                   </a>
                   <a className="btn outlineBtn" href="./classic.html">
                     Classic app

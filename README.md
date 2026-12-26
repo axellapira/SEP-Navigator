@@ -31,13 +31,17 @@ Canvas batches strokes and caches the atlas during movement. Detail redraws afte
 
 IndexedDB holds bookmarks, notes, visits, scores, theme and collections. Local storage is the fallback. Classic saves and visits are copied on first use on the same origin. The two versions don't sync afterwards. Old visits have no timestamps and aren't assigned fictional activity dates. Use Export and Import under About and help to move between devices or origins. Activity days follow UTC. Challenge URLs encode the endpoints and filters. Scores are casual and self-reported.
 
-## Local student MCP server
+## Research agents
 
-After npm ci, run `npm run prepare:data`. Configure an MCP client to run `node` with the absolute path to mcp.mjs as its only argument. See [the student guide](public/students.html). The local stdio process reads the compact graph and exposes search_entries, citations, reading_path compare_entries, bridge_reading_lists, plan_study_session and audit_reading_list. It never accesses notes or fetches article text. The client and any chosen model are separate.
+The [setup page](public/students.html) generates a local stdio configuration. Download sep-navigator.cjs and run it with Node 22 or later. The site serves a file, not a remote endpoint. The build bundles the SDK, licenses, public graph and article vectors. From a checkout, run `npm ci` and `npm run prepare:data`, then use `node /absolute/path/to/mcp.mjs` instead.
+
+Use `search_entries` for IDs. `similar_entries` ranks by cosine against the normalized centroid of one or more full article vectors. Filter by direct links or discoveries without a direct link. `citation_thread` follows outgoing links only, while `reading_path` permits either direction. `citations`, `compare_entries`, `bridge_reading_lists`, `plan_study_session` and `audit_reading_list` use the Winter 2021 cross-link graph. Verify interpretations in the sources.
+
+For optional local reading, prepare the private corpus described under Updating article embeddings. With PyArrow installed, run `python3 scripts/export_mcp.py /path/to/corpus`. Use the generated `.embedding-work/mcp-config.json` for this checkout, or append `--texts /absolute/path/to/.embedding-work/mcp-text.json` to the server arguments to enable paginated `read_entry` and literal `search_passages`. This grants the connected agent access to the entire supplied library. Revisions may differ from the archive. Keep the export private. The server makes no network calls. An agent may send retrieved passages to its model provider.
 
 ## Verification
 
-- `npm test` checks graph integrity, route restrictions, deterministic races, quiz choices and the MCP server over stdio.
+- `npm test` checks graph integrity, route restrictions, deterministic races, midpoint scoring and the MCP server over stdio.
 - `npm run storybook` opens the component workshop. `npm run build-storybook` generates storybook-static/.
 - `npm run build` checks TypeScript and builds the static site. Run `npx vite preview --host 127.0.0.1` to inspect it.
 - Run `node tests/cover.mjs` to check relighting, Life feedback, theme switching and menu navigation. Run `node tests/design.mjs` with Chrome and the local preview on port 4173 to check the cover and app layouts at 320, 390, 820 and 1340 pixels.

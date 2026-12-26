@@ -1,110 +1,362 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>SEP Navigator for students</title>
-  <style>
-    body {
-      background: #fff;
-      color: #292524;
-      font: 17px/1.65 system-ui;
-      max-width: 720px;
-      margin: 6vh auto;
-      padding: 20px;
-    }
-    h1,
-    h2 {
-      font: normal 2.5em/1.15 Georgia;
-      color: #77101e;
-    }
-    h2 {
-      font-size: 1.6em;
-    }
-    a {
-      color: #8c1515;
-    }
-    pre {
-      background: #f6f3f1;
-      padding: 16px;
-      border-radius: 12px;
-      overflow: auto;
-      font-size: 14px;
-    }
-  </style>
-  <a href="./">← SEP Navigator</a>
-  <h1>A reading companion for philosophy students</h1>
-  <p>
-    Find a path from Plato to free will, compare what two entries link to, or
-    look up who cites an article. Use <a href="./">the atlas</a> directly or
-    connect the same dataset to an MCP client on your computer.
-  </p>
-  <h2>What can a graph do for an essay?</h2>
-  <p>
-    Consider two reading lists. One pairs Plato with Aristotle, the other pairs
-    Hume with Kant. The entries on Beauty, Hegel’s Dialectics and Giambattista
-    Vico each have a direct link to all four in this snapshot. Ask for the
-    direction of the links, then check the original passages. A direct
-    connection is a starting point for research.
-  </p>
-  <p>
-    To explore connections without an AI client, open
-    <a href="./#atlas">Atlas</a>, choose a subgroup and select an article.
-    Read article opens the archive. Back to graph returns to your selection.
-  </p>
-  <h2>Local setup</h2>
-  <p>
-    Install Node.js 22.19 or newer. Download the
-    <a href="https://github.com/axellapira/SEP-Navigator">repository</a>, open
-    its folder in a terminal and run
-  </p>
-  <pre>
-npm ci
-npm run prepare:data</pre>
-  <p>
-    Add this local stdio server to your MCP client’s configuration. Replace the
-    example with the absolute path to mcp.mjs. Restart the client.
-  </p>
-  <pre>
-{
-  "mcpServers": {
-    "sep": {
-      "command": "node",
-      "args": ["/absolute/path/to/SEP-Navigator/mcp.mjs"]
-    }
-  }
-}</pre>
-  <h2>Try these prompts</h2>
-  <ul>
-    <li>
-      Use bridge_reading_lists to connect Plato and Aristotle to Kant and Hume.
-      Show which direction each citation runs.
-    </li>
-    <li>
-      Use plan_study_session to find extra reading for those four entries within
-      30 minutes at 180 words per minute. Tell me which assigned entries the
-      plan misses.
-    </li>
-    <li>
-      Use audit_reading_list to find isolated readings in my syllabus and group
-      the rest by direct connections. Check against the graph before suggesting
-      additions.
-    </li>
-    <li>Search for virtue ethics and show the authors and archived links.</li>
-    <li>
-      Build the shortest reading path between Plato and Free Will. Show every
-      source.
-    </li>
-    <li>
-      Compare the neighbours of Aristotle and Kant, then list incoming citations
-      for the first result.
-    </li>
-  </ul>
-  <p>
-    The server reads only local Winter 2021 SEP metadata and links. It has no
-    access to your bookmarks or notes or full article text. A link doesn't imply agreement.
-    Verify claims against the original entries. The server makes no model calls.
-    Your chosen client may send results to an external service or have its own
-    fees.
-  </p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Research with MCP · SEP Navigator</title>
+    <script>
+      try {
+        if (localStorage.getItem("sep-theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <style>
+      :root {
+        --paper: #fff;
+        --ink: #191715;
+        --red: #8c1515;
+        --rule: #ddd8d4;
+        --tint: #f7f5f3;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #101011;
+        --ink: #fff8ee;
+        --red: #ff777f;
+        --rule: #434144;
+        --tint: #1b1a1c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1040px;
+        padding: 0 5vw 8vh;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      header,
+      section,
+      .line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header,
+      section {
+        padding-block: 24px;
+        border-bottom: 1px solid var(--rule);
+      }
+      header a:first-child {
+        color: inherit;
+        font:
+          600 21px Georgia,
+          serif;
+        letter-spacing: -0.05em;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      .lead,
+      blockquote {
+        font:
+          normal clamp(30px, 4vw, 42px)/1.1 Georgia,
+          serif;
+        letter-spacing: -0.045em;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(48px, 8vw, 92px);
+        line-height: 1;
+        margin: 7vh 0 20px;
+        letter-spacing: -0.065em;
+      }
+      .lead,
+      blockquote {
+        font-size: clamp(21px, 3vw, 29px);
+        line-height: 1.3;
+        letter-spacing: -0.025em;
+        max-width: 36em;
+      }
+      section {
+        align-items: start;
+        gap: 5%;
+        padding-block: 36px;
+      }
+      section > div {
+        width: 68%;
+        min-width: 0;
+      }
+      section h2 {
+        flex: 1;
+      }
+      p {
+        margin: 0 0 16px;
+      }
+      a,
+      button {
+        color: var(--red);
+        text-underline-offset: 4px;
+      }
+      a.download {
+        display: inline-block;
+        background: var(--red);
+        color: var(--paper);
+        font-weight: 600;
+        padding: 13px 20px;
+        text-decoration: none;
+        margin: 10px 0 8px;
+      }
+      .line {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 6px 0;
+        background: none;
+        border: 0;
+      }
+      button:hover {
+        text-decoration: underline;
+      }
+      input,
+      pre {
+        display: block;
+        width: 100%;
+        background: var(--tint);
+        color: inherit;
+        font: 14px/1.5 monospace;
+        border: 1px solid var(--rule);
+        padding: 12px;
+        border-radius: 0;
+        margin: 6px 0 18px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      small,
+      header {
+        font-size: 14px;
+      }
+      label,
+      summary {
+        font-weight: 600;
+      }
+      details p {
+        margin: 14px 0;
+      }
+      blockquote {
+        border-left: 3px solid var(--red);
+        padding-left: 20px;
+      }
+      .route {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 22px 0 16px;
+        align-items: baseline;
+      }
+      .route a {
+        font:
+          normal 21px/1.4 Georgia,
+          serif;
+      }
+      @media (max-width: 700px) {
+        section {
+          display: block;
+        }
+        section > div {
+          width: auto;
+        }
+        h2 {
+          margin-bottom: 18px;
+        }
+        header {
+          gap: 6px;
+        }
+        input {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./">SEP Navigator</a><a href="./#atlas">Open the atlas ↗</a>
+    </header>
+    <main>
+      <h1>Research with MCP</h1>
+      <p class="lead">
+        Give your agent a map of 1,746 philosophy articles. Find related ideas,
+        follow citations and discover readings that never link to each other.
+      </p>
+      <section>
+        <h2>Try a question</h2>
+        <div>
+          <blockquote id="prompt">
+            Starting from Free Will, find the closest article with no direct
+            link in either direction. Then trace the shortest chain of outgoing
+            links to it. Show the sources at every step.
+          </blockquote>
+          <button data-copy="prompt">Copy prompt</button>
+          <div class="route">
+            <a
+              href="https://plato.stanford.edu/archives/win2021/entries/freewill/"
+              >Free Will</a
+            >
+            →
+            <a
+              href="https://plato.stanford.edu/archives/win2021/entries/incompatibilism-arguments/"
+              >Arguments for Incompatibilism</a
+            >
+            →
+            <a
+              href="https://plato.stanford.edu/archives/win2021/entries/abilities/"
+              >Abilities</a
+            >
+          </div>
+          <p>
+            In the Winter 2021 snapshot, <em>Abilities</em> is the closest
+            unlinked match. The arrows show actual links between entries. Check
+            the passages before drawing conclusions about agreement.
+          </p>
+        </div>
+      </section>
+      <section>
+        <h2>Connect an agent</h2>
+        <div>
+          <p>
+            Use a client that runs local MCP servers over stdio. Install
+            <a href="https://nodejs.org/">Node.js</a> 22 or later and save the
+            server somewhere permanent.
+          </p>
+          <a class="download" href="./sep-navigator.cjs" download
+            >Download MCP server ↓</a
+          >
+          <p>
+            <small
+              >About 16 MB · Includes the graph and article embeddings. No API
+              key or package installation required.</small
+            >
+          </p>
+          <p>
+            Enter the full path to the downloaded file. For clients that accept
+            an <code>mcpServers</code> object, copy this configuration and
+            restart the client. Otherwise use <code>node</code> as the command
+            and the listed arguments in order.
+          </p>
+          <label for="file">Server file</label>
+          <input
+            id="file"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="/absolute/path/to/sep-navigator.cjs"
+          />
+          <details>
+            <summary>Optional full-text reading</summary>
+            <p>
+              To let an agent search passages and read articles in sections,
+              prepare a private library using the
+              <a
+                href="https://github.com/axellapira/SEP-Navigator#research-agents"
+                >corpus export instructions</a
+              >. The download contains no article bodies. Only add a library you
+              intend to share with your agent.
+            </p>
+            <label for="texts">Local text export</label>
+            <input
+              id="texts"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="/absolute/path/to/mcp-text.json"
+            />
+          </details>
+          <div class="line">
+            <strong>Local configuration</strong
+            ><button data-copy="config">Copy configuration</button>
+          </div>
+          <pre id="config"></pre>
+          <small
+            >Paths stay in this page. The server runs on your computer. This
+            page is not a remote MCP endpoint.</small
+          >
+        </div>
+      </section>
+      <section>
+        <h2>Research tools</h2>
+        <div>
+          <p>
+            <strong>Find ideas.</strong> Use <code>search_entries</code> to find
+            article IDs. Then <code>similar_entries</code> ranks the archive by
+            similarity to one article or the average of several, using 3,072
+            dimensions. Ask for linked or unlinked results.
+          </p>
+          <p>
+            <strong>Follow a thread.</strong> Use <code>citations</code> for
+            incoming or outgoing links, <code>citation_thread</code> for a
+            directed chain and <code>reading_path</code> to travel either way.
+          </p>
+          <p>
+            <strong>Build a reading list.</strong> Try
+            <code>compare_entries</code>, <code>bridge_reading_lists</code>,
+            <code>audit_reading_list</code> or
+            <code>plan_study_session</code> with a time budget.
+          </p>
+          <p>
+            <strong>Read locally.</strong> With a text export,
+            <code>search_passages</code> finds literal phrases and
+            <code>read_entry</code> returns the surrounding text in pages. Text
+            editions may differ from the linked archive.
+          </p>
+          <p>
+            The server has no network requests or model fees. Your client may
+            send results to an external provider and incur charges. Your
+            Navigator notes and bookmarks stay separate.
+          </p>
+        </div>
+      </section>
+    </main>
+    <script>
+      const file = document.querySelector("#file"),
+        texts = document.querySelector("#texts"),
+        config = document.querySelector("#config");
+      function update() {
+        const args = [file.value.trim() || file.placeholder];
+        if (texts.value.trim()) args.push("--texts", texts.value.trim());
+        config.textContent = JSON.stringify(
+          { mcpServers: { sep: { command: "node", args } } },
+          null,
+          2,
+        );
+      }
+      file.oninput = texts.oninput = update;
+      update();
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        const label = button.textContent;
+        button.onclick = async () => {
+          const target = document.getElementById(button.dataset.copy);
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            button.textContent = "Copied";
+          } catch {
+            const selection = getSelection();
+            selection.selectAllChildren(target);
+            button.textContent = "Selected for copying";
+          }
+          setTimeout(() => (button.textContent = label), 1800);
+        };
+      });
+    </script>
+  </body>
 </html>

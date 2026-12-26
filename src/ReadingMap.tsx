@@ -1,6 +1,7 @@
 import { isWord, word, useTerms } from "./terms";
 import { ComponentPanel, useComponents } from "./Components";
 import { Axes, presets, seeds, title, type Direction } from "./Axes";
+import { MapSkeleton } from "./MapSkeleton";
 import IdeaCloud from "./IdeaCloud";
 import { vectorIndex, projectDirection } from "./vectors.mjs";
 import { cosine, decode, direction, ranks } from "./semantic.mjs";
@@ -38,6 +39,7 @@ function scoreLabel(x: number) {
 type MapProps = { atlas: () => void; scope: number[] };
 // Reuse the index across Atlas visits and retry failed downloads.
 let sharedIndex: Promise<Index> | undefined;
+let readyIndex: Index | null = null;
 async function fetchIndex(): Promise<Index> {
   const get = async (path: string) => {
     const response = await fetch(path);
@@ -53,13 +55,14 @@ async function fetchIndex(): Promise<Index> {
   return { rows, layouts, vectors: decode(bytes, rows.length) };
 }
 export default function ReadingMap({ atlas, scope }: MapProps) {
-  const [index, load] = useState<Index | null>(null),
+  const [index, load] = useState<Index | null>(readyIndex),
     [error, fail] = useState(false);
   useEffect(() => {
     let live = true;
     const request = (sharedIndex ??= fetchIndex());
     request.then(
       (index) => {
+        readyIndex = index;
         if (live) load(index);
       },
       () => {
@@ -72,7 +75,7 @@ export default function ReadingMap({ atlas, scope }: MapProps) {
     };
   }, []);
   if (error) return <p>Similarity map unavailable. Reload to try again.</p>;
-  if (!index) return <p>Loading the reading map…</p>;
+  if (!index) return <MapSkeleton />;
   return <Explorer {...index} atlas={atlas} scope={scope} />;
 }
 function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
@@ -303,17 +306,17 @@ function Explorer({ rows, layouts, vectors, atlas, scope }: Index & MapProps) {
         </>
       )}
       {isPCA && <ComponentPanel state={pcs} count={rows.length - 1} />}
-      {compare && !axes && (
-        <p role="status">
-          {terms.failed ? (
+      {compare &&
+        !axes &&
+        (terms.failed ? (
+          <p role="status">
             <button onClick={terms.retry}>
               Couldn’t load term scores. Retry
             </button>
-          ) : (
-            "Loading vocabulary and scores…"
-          )}
-        </p>
-      )}
+          </p>
+        ) : (
+          <MapSkeleton tools={false} />
+        ))}
       <div
         className="mapBody"
         hidden={compare && !axes}

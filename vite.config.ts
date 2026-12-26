@@ -5,6 +5,17 @@ import { fileURLToPath } from "node:url";
 import { cpSync } from "node:fs";
 export default defineConfig({
   base: "./",
+  server: {
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/.embedding-work/**",
+      ],
+    },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

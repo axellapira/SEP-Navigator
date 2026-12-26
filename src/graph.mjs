@@ -38,7 +38,7 @@ export function graph({ nodes, edges }) {
       )
       .slice(0, limit);
   }
-  function path(a, b, allowed = (_i) => true) {
+  function path(a, b, allowed = (_i) => true, links = adj) {
     if (!nodes[a] || !nodes[b]) return [];
     const prev = new Int32Array(nodes.length).fill(-1),
       queue = [a];
@@ -50,7 +50,7 @@ export function graph({ nodes, edges }) {
         while (b !== a) route.push((b = prev[b]));
         return route.reverse();
       }
-      for (const v of adj[u])
+      for (const v of links[u])
         if (prev[v] < 0 && (v === b || allowed(v))) {
           prev[v] = u;
           queue.push(v);
