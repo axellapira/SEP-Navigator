@@ -327,6 +327,11 @@ export default function Landing({
                 </LifeButton>
               );
             })}
+            <a href="./students.html" aria-label="MCP" title="Research with MCP" data-life="">
+              <Swap as="span" theme={theme} duration={0.32} staggerInterval={0.02}>
+                MCP
+              </Swap>
+            </a>
           </div>
           <div className="coverTools">
             <LifeButton

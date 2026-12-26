@@ -531,6 +531,9 @@ function App() {
               <kbd>⌘ K</kbd>
             </button>
             <div className="tools">
+              <a className="mcpLink" href="./students.html" title="Research with MCP">
+                MCP
+              </a>
               <button
                 aria-label="Switch theme"
                 title="Switch theme"

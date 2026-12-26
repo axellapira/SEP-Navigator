@@ -7,7 +7,20 @@ try {
     const p = await browser.newPage({ viewport: { width, height: 820 } });
     p.setDefaultTimeout(6000);
     await p.goto(process.env.PREVIEW || "http://127.0.0.1:4173/");
-    await p.getByRole("link", { name: /Connect a research agent/ }).click();
+    const guide = p.getByRole("link", { name: /Connect a research agent/ });
+    await guide.hover();
+    assert.equal(
+      await guide.evaluate((link) => getComputedStyle(link).color),
+      "rgb(255, 249, 239)",
+    );
+    const navLink = p
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "MCP" });
+    assert.equal(
+      await guide.getAttribute("href"),
+      await navLink.getAttribute("href"),
+    );
+    await (width === 1340 ? navLink : guide).click();
     await p.getByRole("heading", { name: "Research with MCP" }).waitFor();
     await p.screenshot({ path: "/tmp/mcpguide" + width + ".png" });
     assert.ok(
